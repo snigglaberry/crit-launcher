@@ -14,7 +14,7 @@ from ..core.fsutil import is_within
 from ..core.http import http_download, http_get_json
 from ..core.logs import log_exception
 from ..core.progress import ProgressTracker
-from ..instances.store import instance_game_dir, unique_instance_name
+from ..instances.store import instance_game_dir, read_instance_meta, unique_instance_name
 from ..minecraft.libraries import download_all, entry_weight
 from .curseforge import _cf_download_file, _cf_file_sha1, _cf_get, _cf_number
 from .modrinth import MODRINTH_API, pick_best_version, primary_file
@@ -171,10 +171,19 @@ class ModpacksApi:
                     f"This modpack needs {kind.capitalize()}, which Crit Launcher doesn't support yet.")
         return mc_version, loader, loader_version
 
-    def _install_cf_manifest(self, zf, manifest, tracker, name_hint=None):
+    def _install_cf_manifest(self, zf, manifest, tracker, name_hint=None, target_name=None):
         mc_version, loader, loader_version = self._curseforge_pack_loader(manifest)
-        name = unique_instance_name(manifest.get("name") or name_hint or "Modpack")
-        self._make_instance(name, mc_version, loader, loader_version)
+        if target_name:
+            meta = read_instance_meta(target_name)
+            if not meta:
+                raise RuntimeError("The target instance no longer exists.")
+            if (meta.get("version"), meta.get("loader"), meta.get("loader_version")) != (
+                    mc_version, loader, loader_version):
+                raise RuntimeError("This modpack doesn't match the target instance version or loader.")
+            name = target_name
+        else:
+            name = unique_instance_name(manifest.get("name") or name_hint or "Modpack")
+            self._make_instance(name, mc_version, loader, loader_version)
         game_dir = instance_game_dir(name)
         mods_dir = game_dir / "mods"
         mods_dir.mkdir(parents=True, exist_ok=True)

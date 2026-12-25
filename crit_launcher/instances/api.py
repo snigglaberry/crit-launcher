@@ -5,7 +5,11 @@ import sys
 import threading
 import time
 
-from ..addons.critclient import CRIT_CLIENT_LOADER, latest_client_assets
+from ..addons.critclient import (
+    CRIT_CLIENT_MODPACK_LOADER,
+    CRIT_CLIENT_MODPACK_LOADER_VERSION,
+    CRIT_CLIENT_MODPACK_MC_VERSION,
+)
 from ..config.paths import BEDROCK_INSTANCES_DIR, INSTANCES_DIR, SERVERS_DIR
 from ..config.settings import settings_store
 from ..core.fsutil import _dir_size
@@ -96,26 +100,24 @@ class InstancesApi:
             self.push_state()
             return {"success": True}
 
-        asset = None
         if critclient:
-            if loader != CRIT_CLIENT_LOADER:
+            if loader != CRIT_CLIENT_MODPACK_LOADER:
                 return {"success": False, "error": "Crit Client needs Fabric."}
-            try:
-                asset = latest_client_assets().get(version)
-            except Exception:
-                log_exception("critclient lookup")
-                return {"success": False, "error": "Couldn't reach the Crit Client server."}
-            if not asset:
+            if version != CRIT_CLIENT_MODPACK_MC_VERSION:
                 return {"success": False,
-                        "error": f"Crit Client isn't available for {loader.capitalize()} {version}."}
+                        "error": f"The Crit Client modpack requires Minecraft {CRIT_CLIENT_MODPACK_MC_VERSION}."}
+            if loader_version != CRIT_CLIENT_MODPACK_LOADER_VERSION:
+                return {"success": False,
+                        "error": f"The Crit Client modpack requires Fabric {CRIT_CLIENT_MODPACK_LOADER_VERSION}."}
 
         try:
             self._make_instance(name, version, loader, loader_version)
-            if asset:
+            if critclient:
                 update_instance_meta(name, lambda m: m.__setitem__("critclient", True))
                 with self._proc_lock:
                     self._installing.add(name)
-                threading.Thread(target=self._critclient_worker, args=(name, version, loader, asset),
+                threading.Thread(target=self._critclient_worker,
+                                 args=(name, version, loader, loader_version),
                                  daemon=True).start()
             self.push_state()
             return {"success": True}

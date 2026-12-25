@@ -1,8 +1,13 @@
 """JS-bridge API: Crit Client."""
 
-import logging
+import json
+import tempfile
 import threading
+from pathlib import Path
+from zipfile import ZipFile
 
+from ..config.paths import TMP_DIR
+from ..core.http import http_download
 from ..core.logs import log_exception
 from ..core.progress import ProgressTracker
 from ..instances.store import (
@@ -13,23 +18,27 @@ from ..instances.store import (
 )
 from .critclient import (
     CRIT_CLIENT_LOADER,
-    CRIT_CLIENT_MODS,
+    CRIT_CLIENT_MODPACK_LOADER,
+    CRIT_CLIENT_MODPACK_LOADER_VERSION,
+    CRIT_CLIENT_MODPACK_MC_VERSION,
+    CRIT_CLIENT_MODPACK_SHA256,
+    CRIT_CLIENT_MODPACK_SIZE,
+    CRIT_CLIENT_MODPACK_URL,
     client_jar_status,
     install_client_jar,
     latest_client_assets,
 )
-from .curseforge import CurseForgeError, _cf_resolve_slug, curseforge_install_to
 
 
 class CritClientApi:
-    """Crit Client's JAR and the separate bundled mod set for new instances."""
+    """Install the Crit Client modpack for new instances and the JAR for updates."""
 
     def get_critclient_info(self):
         try:
             assets = latest_client_assets()
         except Exception:
             log_exception("get_critclient_info")
-            return {"success": False, "error": "Couldn't reach GitHub to check Crit Client versions."}
+            assets = {}
 
         statuses = {}
         for meta in list_instances() if assets else ():
@@ -42,7 +51,16 @@ class CritClientApi:
             except (OSError, ValueError):
                 log_exception(f"check Crit Client in {name}")
         versions = {CRIT_CLIENT_LOADER: {mc: asset.url for mc, asset in assets.items()}} if assets else {}
-        return {"success": True, "versions": versions, "statuses": statuses}
+        return {
+            "success": True,
+            "versions": versions,
+            "statuses": statuses,
+            "creation_pack": {
+                "version": CRIT_CLIENT_MODPACK_MC_VERSION,
+                "loader": CRIT_CLIENT_MODPACK_LOADER,
+                "loader_version": CRIT_CLIENT_MODPACK_LOADER_VERSION,
+            },
+        }
 
     def install_critclient(self, instance_name):
         """Start an install or update of only the Crit Client JAR."""
@@ -101,68 +119,40 @@ class CritClientApi:
             self.emit("critClientFinished", result)
             self.push_state()
 
-    def _critclient_worker(self, name, mc_version, loader, asset):
+    def _critclient_worker(self, name, mc_version, loader, loader_version):
         try:
             self.emit("installStarted", {"instance": name, "title": f"Installing Crit Client into {name}..."})
             tracker = ProgressTracker(self.emit)
-            mods_dir = instance_mods_dir(name)
-            tracker.reset(asset.size or 1)
-            tracker.set_task("Downloading Crit Client", force=True)
-            install_client_jar(mods_dir, asset, tracker.add)
+            TMP_DIR.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="crit-client-pack-", dir=TMP_DIR) as temp:
+                pack_path = Path(temp) / "crit-client-26.2.zip"
+                tracker.reset(CRIT_CLIENT_MODPACK_SIZE)
+                tracker.set_task("Downloading Crit Client modpack", force=True)
+                http_download(
+                    CRIT_CLIENT_MODPACK_URL, pack_path,
+                    expected_size=CRIT_CLIENT_MODPACK_SIZE,
+                    expected_sha1=CRIT_CLIENT_MODPACK_SHA256,
+                    progress_cb=tracker.add,
+                )
+                with ZipFile(pack_path) as zf:
+                    try:
+                        manifest = json.loads(zf.read("manifest.json").decode("utf-8-sig"))
+                    except KeyError as exc:
+                        raise RuntimeError("The Crit Client download is missing its modpack manifest.") from exc
+                    pack = self._curseforge_pack_loader(manifest)
+                    expected = (CRIT_CLIENT_MODPACK_MC_VERSION, CRIT_CLIENT_MODPACK_LOADER,
+                                CRIT_CLIENT_MODPACK_LOADER_VERSION)
+                    if pack != expected or pack != (mc_version, loader, loader_version):
+                        raise RuntimeError("The Crit Client modpack version or Fabric loader doesn't match.")
+                    self._install_cf_manifest(zf, manifest, tracker, target_name=name)
 
-            tracker.set_task("Checking which mods are available", force=True)
-            picks = []
-            for slug in CRIT_CLIENT_MODS:
-                try:
-                    if slug.startswith("cf:"):
-                        picks.append((slug, None))
-                        continue
-                    version = self._find_version(slug, loader, mc_version)
-                except Exception:
-                    log_exception(f"crit client mod lookup: {slug}")
-                    version = None
-                if version:
-                    picks.append((slug, version))
-                else:
-                    logging.info("Crit Client: %s has no %s build for %s, skipping",
-                                 slug, loader, mc_version)
-
-            visited, cf_visited, files = set(), set(), []
-            tracker.reset(len(picks) + 1, unit="steps")
-            for slug, version in picks:
-                tracker.set_task(f"Downloading {slug.replace('cf:', '')}", force=True)
-                try:
-                    if version is None:
-                        mod_id = _cf_resolve_slug(slug[3:])
-                        curseforge_install_to(mod_id, mods_dir, mc_version, loader,
-                                              cf_visited, 0, True)
-                        tracker.add(1)
-                        continue
-                    pid = version.get("project_id")
-                    if pid in visited:
-                        tracker.add(1)
-                        continue
-                    visited.add(pid)
-                    self._install_mod_with_deps(version, mods_dir, loader, mc_version,
-                                                visited, files)
-                except CurseForgeError as exc:
-                    logging.info("Crit Client: skipping %s (%s)", slug, exc)
-                except Exception:
-                    log_exception(f"crit client mod install failed: {slug}")
-                tracker.add(1)
-            tracker.add(1)
-
-            message = f"Crit Client installed into {name}"
-            if len(picks) < len(CRIT_CLIENT_MODS):
-                missing = len(CRIT_CLIENT_MODS) - len(picks)
-                message += f" ({missing} mod{'s' if missing != 1 else ''} unavailable for {mc_version})"
-            self.emit("installFinished", {"instance": name, "message": message})
-
-        except Exception as exc:
-            log_exception("crit client install failed")
-            self.emit("installError", {
-                "message": f"Crit Client install failed: {exc}"
+            self.emit("installFinished", {
+                "instance": name,
+                "message": f"Crit Client modpack installed into {name}.",
             })
+        except Exception as exc:
+            log_exception("Crit Client modpack install failed")
+            self.emit("installError", {"message": f"Crit Client install failed: {exc}"})
         finally:
             with self._proc_lock:
                 self._installing.discard(name)

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from crit_launcher.addons import api_critclient, critclient
+from crit_launcher.addons import api_critclient, api_modpacks, critclient
 from crit_launcher.app.facade import API
 from crit_launcher.instances import store
 
@@ -83,6 +83,79 @@ class CritClientTests(unittest.TestCase):
                 critclient.install_client_jar(self.mods, self.asset)
         self.assertEqual(old.read_bytes(), old_bytes)
         self.assertEqual(list(self.mods.iterdir()), [old])
+
+    def _write_pack(self, path):
+        manifest = {
+            "manifestType": "minecraftModpack",
+            "manifestVersion": 1,
+            "name": "Crit Client Full",
+            "minecraft": {"version": "26.2", "modLoaders": [
+                {"id": "fabric-0.20.1", "primary": True},
+            ]},
+            "files": [],
+            "overrides": "overrides",
+        }
+        with ZipFile(path, "w") as pack:
+            pack.writestr("manifest.json", json.dumps(manifest))
+            pack.writestr("overrides/mods/crit-client-26.2.jar", self.latest)
+        return path
+
+    def _download_pack(self, url, path, **kwargs):
+        self.assertEqual(url, critclient.CRIT_CLIENT_MODPACK_URL)
+        self.assertEqual(kwargs.get("expected_size"), critclient.CRIT_CLIENT_MODPACK_SIZE)
+        self.assertEqual(kwargs.get("expected_sha1"), critclient.CRIT_CLIENT_MODPACK_SHA256)
+        path.write_bytes(self._write_pack(self.root / "mock-pack.zip").read_bytes())
+
+    def test_new_critclient_instance_installs_pinned_modpack(self):
+        api = API()
+        with patch.object(store, "INSTANCES_DIR", self.root / "instances"), \
+                patch.object(store, "BEDROCK_INSTANCES_DIR", self.root / "bedrock"), \
+                patch.object(api_critclient, "TMP_DIR", self.root / "tmp"), \
+                patch.object(api_critclient, "http_download", side_effect=self._download_pack) as download, \
+                patch.object(api_critclient.threading, "Thread") as worker, \
+                patch.object(api, "_find_version") as lookup_mod, \
+                patch.object(api, "emit") as emit, \
+                patch.object(api, "push_state"):
+            result = api.create_instance("26.2", "fabric", "0.20.1", "New Crit Client", True)
+            self.assertTrue(result["success"])
+            worker.return_value.start.assert_called_once()
+            fn = worker.call_args.kwargs
+            self.assertEqual(fn["args"], ("New Crit Client", "26.2", "fabric", "0.20.1"))
+            fn["target"](*fn["args"])
+            download.assert_called_once()
+            lookup_mod.assert_not_called()
+            self.assertTrue((store.instance_game_dir("New Crit Client") /
+                             "mods/crit-client-26.2.jar").is_file())
+            self.assertEqual(emit.call_args_list[-1].args[0], "installFinished")
+            self.assertIn("modpack installed", emit.call_args_list[-1].args[1]["message"])
+
+    def test_critclient_new_instance_rejects_mismatched_pack_version(self):
+        api = API()
+        with patch.object(api_critclient.threading, "Thread") as worker:
+            result = api.create_instance("1.21.1", "fabric", "0.20.1", "Wrong Version", True)
+            wrong_loader = api.create_instance("26.2", "fabric", "0.20.0", "Wrong Loader", True)
+        self.assertFalse(result["success"])
+        self.assertIn("requires Minecraft 26.2", result["error"])
+        self.assertFalse(wrong_loader["success"])
+        self.assertIn("requires Fabric 0.20.1", wrong_loader["error"])
+        worker.assert_not_called()
+
+    def test_curseforge_zip_pack_imports_client_overrides(self):
+        api = API()
+        archive = self._write_pack(self.root / "crit-client-26.2.zip")
+        with patch.object(store, "INSTANCES_DIR", self.root / "instances"), \
+                patch.object(store, "BEDROCK_INSTANCES_DIR", self.root / "bedrock"), \
+                patch.object(api_modpacks.threading, "Thread") as worker, \
+                patch.object(api, "emit") as emit, \
+                patch.object(api, "push_state"):
+            result = api.import_modpack_file(str(archive))
+            self.assertTrue(result["success"])
+            worker.return_value.start.assert_called_once()
+            fn = worker.call_args.kwargs
+            fn["target"](*fn["args"])
+            imported = store.instance_game_dir("Crit Client Full") / "mods/crit-client-26.2.jar"
+            self.assertEqual(imported.read_bytes(), self.latest)
+            self.assertEqual(emit.call_args.args[0], "addonFinished")
 
     def test_existing_instance_api_uses_jar_only(self):
         api = API()

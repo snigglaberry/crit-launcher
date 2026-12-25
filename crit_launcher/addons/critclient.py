@@ -21,6 +21,14 @@ CRIT_CLIENT_REPO = "snigglaberry/crit-client"
 CRIT_CLIENT_LATEST_RELEASE_URL = (
     f"https://api.github.com/repos/{CRIT_CLIENT_REPO}/releases/latest")
 CRIT_CLIENT_LOADER = "fabric"
+CRIT_CLIENT_MODPACK_URL = (
+    "https://github.com/snigglaberry/crit-client/releases/download/v2.1/"
+    "crit-client-26.2.zip")
+CRIT_CLIENT_MODPACK_SHA256 = "1726f33d0bb8e16319af9f77961b03e70fe07371cc36d2d70d0b58339bf137ab"
+CRIT_CLIENT_MODPACK_SIZE = 50_212_231
+CRIT_CLIENT_MODPACK_MC_VERSION = "26.2"
+CRIT_CLIENT_MODPACK_LOADER = CRIT_CLIENT_LOADER
+CRIT_CLIENT_MODPACK_LOADER_VERSION = "0.20.1"
 
 _ASSET_NAME = re.compile(r"crit-client-(\d+(?:\.\d+)*)\.jar", re.IGNORECASE)
 _ASSET_DIGEST = re.compile(r"sha256:([0-9a-f]{64})", re.IGNORECASE)
@@ -155,45 +163,3 @@ def install_client_jar(mods_dir: Path, asset: ClientAsset, progress_cb=None) -> 
             for old, backup in reversed(backups):
                 backup.rename(old)
             raise
-
-# Modrinth slugs, plus "cf:<slug>" for CurseForge projects. A mod is skipped when it
-# has no build for the instance's Minecraft version and loader.
-CRIT_CLIENT_MODS = [
-    "appleskin",
-    "badoptimizations",
-    "c2me-fabric",
-    "chat-heads",
-    "chunky",
-    "cloth-config",
-    "clumps",
-    "dynamic-fps",
-    "entityculling",
-    "fabric-api",
-    "fabric-language-kotlin",
-    "ferrite-core",
-    "forge-config-api-port",
-    "fzzy-config",
-    "get-it-together-drops",
-    "immediatelyfast",
-    "iris",
-    "konkrete",
-    "krypton",
-    "lambdynamiclights",
-    "lithium",
-    "CVT4pFB2",
-    "moreculling",
-    "mouse-tweaks",
-    "noisium",
-    "cf:obe",
-    "particle-core",
-    "placeholder-api",
-    "quick-pack",
-    "resourceful-config",
-    "scalablelux",
-    "sodium-extra",
-    "sodium",
-    "structure-layout-optimizer",
-    "vmp-fabric",
-    "yacl",
-    "zconfig",
-]

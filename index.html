@@ -5581,7 +5581,7 @@ function renderInstallBox() {
   $("#ib-bar").style.width = PROGRESS.percent + "%";
 }
 const NEW = { loader: "vanilla", version: null, loaderVersion: null, critclient: false, snapshots: false};
-const CRITCLIENT = { map: null, statuses: {}, busy: new Set(), request: null };
+const CRITCLIENT = { map: null, statuses: {}, creationPack: null, busy: new Set(), request: null };
 let VERSIONS = [];
 let versionSel, loaderVerSel;
 let formToken = 0;
@@ -5604,8 +5604,8 @@ async function loadVersions() {
   await updateVersionList();
 }
 function ccLoadersFor(v) {
-  const m = CRITCLIENT.map;
-  return m?.fabric?.[v] ? ["fabric"] : [];
+  const pack = CRITCLIENT.creationPack;
+  return pack?.version === v ? [pack.loader] : [];
 }
 function ccControls(i) {
   if (i.loader !== "fabric" || !CRITCLIENT.map?.fabric?.[i.version] || !Object.hasOwn(CRITCLIENT.statuses, i.name)) return "";
@@ -5662,7 +5662,7 @@ function syncLoaderToggle() {
   buttons.forEach((b) => { b.hidden = b.dataset.loader === "bedrock" && STATE.platform !== "win32"; });
   const bs = buttons.filter((b) => !b.hidden);
   if (!bs.some((b) => b.dataset.loader === NEW.loader)) NEW.loader = "vanilla";
-  const cc = NEW.critclient && CRITCLIENT.map;
+  const cc = NEW.critclient && CRITCLIENT.creationPack;
   const avail = cc ? ccLoadersFor(NEW.version) : null;
   buttons.forEach((b) => {
     b.classList.toggle("on", b.dataset.loader === NEW.loader);
@@ -5674,7 +5674,7 @@ function syncLoaderToggle() {
 }
 async function updateVersionList() {
   const token = ++formToken;
-  const cc = !!(NEW.critclient && CRITCLIENT.map);
+  const cc = !!(NEW.critclient && CRITCLIENT.creationPack);
   const bedrock = NEW.loader === "bedrock";
   $("#version-field").classList.toggle("row-hidden", bedrock);
   if (bedrock) {
@@ -5730,6 +5730,11 @@ async function updateLoaderVersions(token = formToken) {
     const r = await callApi(NEW.loader === "neoforge" ? "get_neoforge_versions" : "get_forge_versions", NEW.version);
     if (r.success) { options = r.versions.map((v) => ({ value: v, label: v })); pick = options[0] && options[0].value; }
   }
+  if (NEW.critclient && NEW.loader === CRITCLIENT.creationPack?.loader) {
+    const required = CRITCLIENT.creationPack.loader_version;
+    options = options.filter((option) => option.value === required);
+    pick = required;
+  }
   if (token !== formToken) return;
   loaderVerSel.opts.placeholder = "No builds for this version";
   loaderVerSel.setOptions(options, pick);
@@ -5749,6 +5754,10 @@ $("#btn-create").addEventListener("click", async () => {
   err.textContent = "";
   if (!name) { err.textContent = "Give the instance a name."; return; }
   const usesLoaderVersion = ["fabric", "forge", "neoforge"].includes(NEW.loader);
+  if (NEW.critclient && NEW.loaderVersion !== CRITCLIENT.creationPack?.loader_version) {
+    err.textContent = `Crit Client requires Fabric ${CRITCLIENT.creationPack?.loader_version || "0.20.1"}.`;
+    return;
+  }
   if (usesLoaderVersion && !NEW.loaderVersion) { err.textContent = `No ${loaderNice(NEW.loader)} build available for ${NEW.version}.`; return; }
   const r = await callApi("create_instance", NEW.version, NEW.loader, NEW.loaderVersion, name, NEW.critclient);
   if (!r.success) { err.textContent = r.error || "Couldn't create the instance."; return; }
@@ -5762,7 +5771,11 @@ $("#btn-create").addEventListener("click", async () => {
 });
 function setCritClient(on) {
   NEW.critclient = on;
-  if (on && NEW.loader === "bedrock") NEW.loader = "fabric";
+  if (on && CRITCLIENT.creationPack) {
+    NEW.version = CRITCLIENT.creationPack.version;
+    NEW.loader = CRITCLIENT.creationPack.loader;
+    NEW.loaderVersion = CRITCLIENT.creationPack.loader_version;
+  }
   const row = $("#critclient-row");
   row.classList.toggle("on", on);
   row.setAttribute("aria-checked", on);
@@ -5773,17 +5786,19 @@ async function loadCritClientInfo(quiet) {
   if (!CRITCLIENT.request) {
     CRITCLIENT.request = callApi("get_critclient_info").then((r) => {
       if (r.success) {
-        const changed = JSON.stringify([CRITCLIENT.map, CRITCLIENT.statuses]) !== JSON.stringify([r.versions, r.statuses]);
-        CRITCLIENT.map = r.versions;
+        const changed = JSON.stringify([CRITCLIENT.map, CRITCLIENT.statuses, CRITCLIENT.creationPack]) !==
+          JSON.stringify([r.versions, r.statuses, r.creation_pack]);
+        CRITCLIENT.map = r.versions || {};
         CRITCLIENT.statuses = r.statuses || {};
+        CRITCLIENT.creationPack = r.creation_pack || null;
         if (changed) renderCritClientInstances();
       }
       return r;
     }).finally(() => { CRITCLIENT.request = null; });
   }
   const r = await CRITCLIENT.request;
-  if (!r.success || !Object.keys(r.versions || {}).length) {
-    if (!quiet) toast(r.error || "No Crit Client versions are available right now.", "error");
+  if (!r.success || !r.creation_pack) {
+    if (!quiet) toast(r.error || "Crit Client's modpack isn't available right now.", "error");
     return false;
   }
   return true;

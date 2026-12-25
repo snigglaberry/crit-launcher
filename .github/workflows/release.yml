@@ -1,0 +1,193 @@
+name: Release Crit Launcher
+
+on:
+  push:
+    branches: [main]
+    paths: ['crit_launcher/version.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      should_release: ${{ steps.version.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check for an untagged launcher version
+        id: version
+        run: |
+          APP_VERSION=$(tr -d '\r' < crit_launcher/version.py | sed -n 's/^APP_VERSION = "\(.*\)"$/\1/p')
+          if [[ -z "$APP_VERSION" ]]; then
+            echo 'No APP_VERSION to release.'
+            exit 0
+          fi
+          if [[ ! "$APP_VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo '::error::Expected APP_VERSION in X.Y or X.Y.Z format.'
+            exit 1
+          fi
+          TAG="v${APP_VERSION}"
+          latest=$(git tag --sort=-v:refname | head -n 1)
+          if [[ "$TAG" == "$latest" ]] || git show-ref --verify --quiet "refs/tags/$TAG"; then
+            echo "$TAG already exists. Skipping release."
+            exit 0
+          fi
+          {
+            echo "version=$APP_VERSION"
+            echo "tag=$TAG"
+            echo 'should_release=true'
+          } >> "$GITHUB_OUTPUT"
+
+  build-linux:
+    needs: check
+    if: needs.check.outputs.should_release == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Build the AppImage
+        run: bash packaging/linux/build-appimage.sh
+      - name: Stage and verify the AppImage
+        run: |
+          image=(dist-linux/Crit_Launcher-*.AppImage)
+          test "${#image[@]}" -eq 1
+          cp "${image[0]}" Crit_Launcher_linux.AppImage
+          ./Crit_Launcher_linux.AppImage --appimage-extract >/dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/lib/crit/crit
+          cmp index.html squashfs-root/usr/lib/crit/_internal/index.html
+          test -s squashfs-root/usr/lib/crit/_internal/certifi/cacert.pem
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-linux
+          path: Crit_Launcher_linux.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-windows:
+    needs: check
+    if: needs.check.outputs.should_release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Run launcher tests
+        env:
+          PYTHONUTF8: '1'
+        run: python -m unittest discover -s tests
+      - name: Build crit.exe
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name crit
+          --icon=icon.ico --add-data "index.html;." --add-data "assets;assets"
+          --add-data "icon.ico;." --collect-data certifi crit.py
+      - name: Compile setup.exe with Inno Setup
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6"
+          }
+          iscc "/DMyAppVersion=$env:VERSION" packaging/windows/critsetup.iss
+      - name: Stage Windows binaries
+        run: |
+          New-Item -ItemType Directory -Path release-assets
+          Copy-Item -Path dist/crit.exe,output/setup.exe -Destination release-assets/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-windows
+          path: release-assets/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    needs: [check, build-linux, build-windows]
+    if: needs.check.outputs.should_release == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+      - name: Check the tag and the three release binaries after approval
+        run: |
+          existing=$(git ls-remote --refs origin "refs/tags/$TAG")
+          if [[ -n "$existing" ]]; then
+            echo "::error::$TAG was created while the release was pending."
+            exit 1
+          fi
+          assets=(release-assets/*)
+          test "${#assets[@]}" -eq 3
+          test -s release-assets/Crit_Launcher_linux.AppImage
+          test -s release-assets/crit.exe
+          test -s release-assets/setup.exe
+      - name: Install signing dependencies
+        run: >-
+          python3 -m pip install --only-binary=:all: --require-hashes
+          -r packaging/release-requirements.txt
+      - name: Sign SHA256SUMS for the approved tag
+        id: sign
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/crit-signing.XXXXXXXX")
+          trap 'rm -f -- "$key"' EXIT
+          echo "key_file=$key" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${RELEASE_SIGNING_KEY:?Missing RELEASE_SIGNING_KEY}" > "$key"
+          unset RELEASE_SIGNING_KEY
+          python3 packaging/release.py sign --tag "$TAG" --key "$key" release-assets/*
+      - name: Remove the temporary key even if signing was interrupted
+        if: always()
+        env:
+          KEY_FILE: ${{ steps.sign.outputs.key_file }}
+        run: |
+          if [[ -n "$KEY_FILE" ]]; then rm -f -- "$KEY_FILE"; fi
+      - name: Verify the signed manifest and every binary
+        run: python3 packaging/release.py verify --tag "$TAG" release-assets/*.AppImage release-assets/*.exe
+      - name: Publish the approved commit and five assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" release-assets/* --target "$GITHUB_SHA" \
+            --title "Crit Launcher $VERSION" --generate-notes

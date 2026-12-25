@@ -101,6 +101,17 @@ async function verify(page) {
   await ctx.setCape('migrator', 'equip');
   assert.ok(calls.some(c => JSON.stringify(c) === '["local_set_cape","migrator",[]]'));
 
+  plan = {success: true, total: 0, installed: [], installable: [], blocked: []};
+  await ctx.applySkin('pixels', 'slim', 'no-instances');
+  assert.deepEqual(calls.slice(-2), [['local_skin_plan', 'skin'], ['local_set_skin', 'pixels', [], 'slim']]);
+
+  plan = {success: true, total: 1, installed: [], installable: [{name: 'Neo'}], blocked: []};
+  const origAsk = ctx.askInstallSupport;
+  ctx.askInstallSupport = async () => [];
+  await ctx.applySkin('pixels', 'classic', 'skip-install');
+  ctx.askInstallSupport = origAsk;
+  assert.deepEqual(calls.slice(-2), [['local_skin_plan', 'skin'], ['local_set_skin', 'pixels', [], 'classic']]);
+
   for (const type of ['microsoft', 'ely']) {
     state.active_account.type = type;
     await ctx.applySkin('auth pixels', 'classic');

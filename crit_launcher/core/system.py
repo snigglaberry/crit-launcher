@@ -44,7 +44,9 @@ def _clean_child_env(env=None) -> dict:
     for key in list(base):
         value = base[key]
         if key in ("_MEIPASS2", "PYINSTALLER_RESET_ENVIRONMENT") or (
-                key.startswith(("QT_", "QTWEBENGINE_", "QML")) and meipass and meipass in value):
+                (key.startswith(("QT_", "QTWEBENGINE_", "QML"))
+                 or key in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE"))
+                and meipass and meipass in value):
             base.pop(key, None)
     return base
 

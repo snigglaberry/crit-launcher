@@ -330,6 +330,22 @@ class OfflineSkinTests(unittest.TestCase):
         cmd = command.build_launch_command(meta, self.bob, 2048, "java", options)
         self.assertFalse(any(a.startswith(prefix) for a in cmd))
 
+    def test_no_instances_and_vanilla_only_persist_and_reset_local_skin(self):
+        uri = png_uri(skin_png())
+        for label in ("no instances", "vanilla only"):
+            with self.subTest(case=label):
+                if label == "vanilla only":
+                    self.instance("Vanilla", "vanilla")
+                res = self.api.local_set_skin(uri)
+                self.assertEqual(res, {"success": True, "results": [], "saved_local": True})
+                state = self.api.local_skin_state()
+                self.assertTrue(state["success"])
+                self.assertIsNone(state["backend"])
+                self.assertEqual(state["skin"], uri)
+                reset = self.api.local_reset()
+                self.assertEqual(reset, {"success": True, "results": []})
+                self.assertIsNone(self.api.local_skin_state()["skin"])
+
 
 class SkinPageTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node is needed for headless page checks")

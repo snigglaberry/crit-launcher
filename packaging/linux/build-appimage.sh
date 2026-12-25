@@ -61,6 +61,23 @@ rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/lib" "$APPDIR/usr/share/applications" \
          "$APPDIR/usr/share/icons/hicolor/256x256/apps"
 cp -a "$WORK/pyi-dist/crit" "$APPDIR/usr/lib/crit"
+# Prune host-coupled Ubuntu 22.04 system libraries so the AppImage uses the host
+# distro's matching libraries, avoiding DRI_Mesa, Fontconfig, GLib/libva,
+# libpcre2, and xkb_context_ref mismatches on newer distros.
+for lib in \
+    libstdc++.so.6 \
+    libgcc_s.so.1 \
+    libgbm.so.1 \
+    libglib-2.0.so.0 \
+    libgio-2.0.so.0 \
+    libgobject-2.0.so.0 \
+    libgmodule-2.0.so.0 \
+    libgthread-2.0.so.0 \
+    libpcre2-8.so.0 \
+    libfontconfig.so.1 \
+    libxkbcommon.so.0; do
+    rm -f "$APPDIR/usr/lib/crit/_internal/$lib"
+done
 cp "$ROOT/packaging/linux/crit-launcher.desktop" "$APPDIR/crit-launcher.desktop"
 cp "$ROOT/packaging/linux/crit-launcher.desktop" "$APPDIR/usr/share/applications/"
 cp "$WORK/crit-launcher.png" "$APPDIR/crit-launcher.png"

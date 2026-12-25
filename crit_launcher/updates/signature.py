@@ -8,7 +8,10 @@ from ..core.ed25519 import horizon_ed25519_verify
 from ..core.http import http_get_bytes
 
 
-UPDATE_TRUSTED_KEYS = ("YJH854U8vf4kYLjtoVcbZcpiFvABV5SCNE7Ftnh0/Vg=",)
+UPDATE_TRUSTED_KEYS = (
+    "YJH854U8vf4kYLjtoVcbZcpiFvABV5SCNE7Ftnh0/Vg=",
+    "tCuiaVZxh5/UcyroEoWqNWOO/ag/igkVzTZbQBbxIEU=",
+)
 UPDATE_SUMS = "SHA256SUMS"
 UPDATE_SIG = "SHA256SUMS.sig"
 

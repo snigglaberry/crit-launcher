@@ -44,15 +44,19 @@ Screenshot Copy image uses the Windows clipboard directly. On Linux, install `wl
 
 ## release signatures
 
-Place the finished binaries together in a release directory. Sign them there with the Ed25519
-private key kept outside the checkout. Signing needs the Python `cryptography` package; verification
-uses the public key in `crit_launcher/updates/signature.py` and needs only Python.
+Change `APP_VERSION` in `crit_launcher/version.py` on `main`, or run **Actions → Release Crit Launcher**
+on `main` for an untagged version. The workflow builds both platforms and waits for `snigglaberry`
+to approve **Review deployments → release**. Check the commit and both artifacts before approval.
+Only the approved job can use the `release` environment's `RELEASE_SIGNING_KEY`. It signs the three
+binaries' checksums, verifies them, and publishes all five files under `v<APP_VERSION>` at that commit.
+
+The Windows updater checks the signed tag and the SHA-256 of `setup.exe` before running it.
+Launchers that trust only the original key (including v1.9) need a one-time manual install from
+[Releases](https://github.com/snigglaberry/crit-launcher/releases) to accept the new signing key.
+
+To verify a downloaded release locally, put all five files in `release-assets/` and use the exact tag
+with a checkout that trusts its key. Verification requires `certifi` from `requirements.txt`.
 
 ```powershell
-$key = "$env:LOCALAPPDATA\CritLauncher\release-keys\release-ed25519.pem"
-python packaging/release.py sign --tag v2.0 --key $key output/crit.exe output/setup.exe output/Crit_Launcher-2.0-x86_64.AppImage
-python packaging/release.py verify --tag v2.0 output/crit.exe output/setup.exe output/Crit_Launcher-2.0-x86_64.AppImage
+python packaging/release.py verify --tag v2.0 release-assets/crit.exe release-assets/setup.exe release-assets/Crit_Launcher_linux.AppImage
 ```
-
-Upload the binaries, `SHA256SUMS` and `SHA256SUMS.sig` to the matching GitHub Release.
-The updater checks the signature against that exact tag and the downloaded installer's SHA-256 before running it.

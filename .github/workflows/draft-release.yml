@@ -1,0 +1,134 @@
+name: Build Draft Release
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Build the AppImage
+        run: bash packaging/linux/build-appimage.sh
+      - name: Check the packaged launcher and UI
+        run: |
+          image=(dist-linux/*.AppImage)
+          test "${#image[@]}" -eq 1
+          "${image[0]}" --appimage-extract >/dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/lib/crit/crit
+          cmp index.html squashfs-root/usr/lib/crit/_internal/index.html
+          test -s squashfs-root/usr/lib/crit/_internal/certifi/cacert.pem
+          for lib in libstdc++.so.6 libgcc_s.so.1 libgbm.so.1 libglib-2.0.so.0 libgio-2.0.so.0 libgobject-2.0.so.0 libgmodule-2.0.so.0 libgthread-2.0.so.0 libpcre2-8.so.0 libfontconfig.so.1 libxkbcommon.so.0; do
+            test ! -e "squashfs-root/usr/lib/crit/_internal/$lib"
+          done
+      - name: Stage Linux asset
+        run: |
+          mkdir -p release-linux
+          cp dist-linux/*.AppImage release-linux/Crit_Launcher_linux.AppImage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-release
+          path: release-linux/Crit_Launcher_linux.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Build crit.exe
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name crit --icon=icon.ico --add-data "index.html;." --add-data "assets;assets" --collect-data certifi crit.py
+          if (-not (Test-Path "dist/crit.exe")) { throw "dist/crit.exe was not created" }
+      - name: Build setup.exe with Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc -and (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler (ISCC.exe) not found" }
+          & $iscc "packaging\windows\critsetup.iss"
+          if (-not (Test-Path "output/setup.exe")) { throw "output/setup.exe was not created" }
+      - name: Stage Windows assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-windows | Out-Null
+          Copy-Item "dist/crit.exe" "release-windows/crit.exe"
+          Copy-Item "output/setup.exe" "release-windows/setup.exe"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-release
+          path: |
+            release-windows/crit.exe
+            release-windows/setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  draft-release:
+    runs-on: ubuntu-latest
+    needs: [build-linux, build-windows]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets
+          gh run download "${{ github.run_id }}" --repo "${{ github.repository }}" -n linux-release -D release-assets
+          gh run download "${{ github.run_id }}" --repo "${{ github.repository }}" -n windows-release -D release-assets
+          test -s release-assets/Crit_Launcher_linux.AppImage
+          test -s release-assets/crit.exe
+          test -s release-assets/setup.exe
+          ls -lh release-assets/
+      - name: Create or update Draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' crit_launcher/version.py | head -1 | tr -d '\r')"
+          test -n "$VERSION"
+          TAG="v${VERSION}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "$TAG" --repo "${{ github.repository }}" --json isDraft --jq .isDraft)"
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "Release $TAG is already published; refusing to overwrite." >&2
+              exit 1
+            fi
+            gh release upload "$TAG" release-assets/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "${{ github.repository }}" \
+              --draft \
+              --target "${{ github.sha }}" \
+              --title "Crit Launcher $VERSION" \
+              --generate-notes
+          fi

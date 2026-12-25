@@ -7761,7 +7761,7 @@ function askInstallSupport(list, hasInstalled) {
       <div id="sup-list">${list.map((i) => `
         <div class="check-row" data-name="${esc(i.name)}"><div class="checkbox on">${icon("check", 13)}</div>
           <div><div class="t">${esc(i.name)}</div><div class="d">${esc(i.version)} · ${esc(i.loader.charAt(0).toUpperCase() + i.loader.slice(1))}</div></div></div>`).join("")}</div>
-      <div class="btn-row" style="margin-top:16px"><button class="btn primary" id="sup-go"></button><button class="btn ghost" id="sup-skip">Skip these</button></div>`;
+      <div class="btn-row" style="margin-top:16px"><button class="btn primary" id="sup-go"></button><button class="btn ghost" id="sup-skip">${hasInstalled ? "Skip these" : "Apply anyway"}</button></div>`;
     const names = () => $$("#sup-list .check-row").filter((r) => $(".checkbox", r).classList.contains("on")).map((r) => r.dataset.name);
     const refresh = () => {
       const n = names().length, go = $("#sup-go");
@@ -7783,6 +7783,7 @@ async function planLocal(mode, kind = "skin") {
   if (key !== skinContextKey()) return null;
   if (!r.success) { toast(r.error, "error"); return null; }
   if (!r.total) {
+    if (kind === "skin") return [];
     const why = r.blocked.map((i) => `${i.name}: ${i.error}`).join("\n");
     toast(why || (kind === "cape" ? "No instance supports local capes with CustomSkinLoader." : "No instance supports local skins. Use Crit Client v2 or a version supported by CustomSkinLoader."), "error", 7000);
     return null;
@@ -7794,13 +7795,18 @@ async function planLocal(mode, kind = "skin") {
     install = picked;
   }
   if (!r.installed.length && !install.length) {
+    if (kind === "skin") return [];
     toast(mode === "reset" ? "No eligible instance has a selection to reset." : "No instances selected.", "error", 7000);
     return null;
   }
   return install;
 }
 function reportLocal(r, okMsg) {
-  if (!r.results?.length) { toast(r.error || "No eligible instances.", "error"); return false; }
+  if (!r.results?.length) {
+    if (r.success) { toast(okMsg); return true; }
+    toast(r.error || "No eligible instances.", "error");
+    return false;
+  }
   const ok = r.results.filter((x) => x.ok), bad = r.results.filter((x) => !x.ok);
   if (ok.length) toast(`${okMsg} on ${ok.length === 1 ? ok[0].name : ok.length + " instances"}`);
   const groups = {};

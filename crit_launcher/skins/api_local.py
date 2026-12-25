@@ -192,6 +192,12 @@ class LocalSkinsApi:
                         pass
             if skin.is_file():
                 state["skin"] = png_uri(skin.read_bytes())
+        else:
+            name = account.get("name") or ""
+            if _CSL_USERNAME.fullmatch(name):
+                skin = SKINS_DIR / f"{name}.png"
+                if skin.is_file():
+                    state["skin"] = png_uri(skin.read_bytes())
         return state
 
     def local_skin_state(self, instance_name=None):
@@ -290,7 +296,15 @@ class LocalSkinsApi:
         def write_crit(name, account_uuid):
             write_local_skin(name, account_uuid, png, variant)
 
-        return self._local_bulk(account, install, write, write_crit=write_crit)
+        saved_local = False
+        name = account.get("name") or ""
+        if _CSL_USERNAME.fullmatch(name):
+            _write_bytes_atomic(SKINS_DIR / f"{name}.png", png)
+            saved_local = True
+        result = self._local_bulk(account, install, write, write_crit=write_crit)
+        if not result["results"] and saved_local:
+            return {"success": True, "results": [], "saved_local": True}
+        return result
 
     def local_set_skin(self, image, install=None, variant="classic"):
         try:
@@ -369,10 +383,16 @@ class LocalSkinsApi:
                 (base / "capes" / f"{username}.png").unlink(missing_ok=True)
                 (base / ".crit_cape").unlink(missing_ok=True)
 
+            deleted_local = False
             if _CSL_USERNAME.fullmatch(account["name"]):
-                (SKINS_DIR / f"{account['name']}.png").unlink(missing_ok=True)
-            return self._local_bulk(account, None, write, write_config=False,
-                                    write_crit=lambda name, uid: write_local_skin(name, uid, None))
+                cached = SKINS_DIR / f"{account['name']}.png"
+                deleted_local = cached.is_file()
+                cached.unlink(missing_ok=True)
+            result = self._local_bulk(account, None, write, write_config=False,
+                                      write_crit=lambda name, uid: write_local_skin(name, uid, None))
+            if not result["results"] and deleted_local:
+                return {"success": True, "results": []}
+            return result
         except ValueError as exc:
             return {"success": False, "results": [], "error": str(exc)}
         except Exception as exc:

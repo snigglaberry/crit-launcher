@@ -27,6 +27,9 @@ jobs:
           test -x squashfs-root/usr/lib/crit/crit
           cmp index.html squashfs-root/usr/lib/crit/_internal/index.html
           test -s squashfs-root/usr/lib/crit/_internal/certifi/cacert.pem
+          for lib in libstdc++.so.6 libgcc_s.so.1 libgbm.so.1 libglib-2.0.so.0 libgio-2.0.so.0 libgobject-2.0.so.0 libgmodule-2.0.so.0 libgthread-2.0.so.0 libpcre2-8.so.0 libfontconfig.so.1 libxkbcommon.so.0; do
+            test ! -e "squashfs-root/usr/lib/crit/_internal/$lib"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux-appimage

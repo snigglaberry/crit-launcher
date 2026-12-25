@@ -14,7 +14,7 @@ const properties = {};
 const toggle = {classList: classList(), style: {setProperty(name, value) { properties[name] = value; }}};
 const ctx = vm.createContext({
   STATE: {platform: 'win32'}, NEW: {loader: 'bedrock', critclient: false, version: '1.21.4'},
-  CRITCLIENT: {map: null}, ccLoadersFor: () => ['fabric'],
+  CRITCLIENT: {creationPack: null}, ccLoadersFor: () => ['fabric'],
   $: () => toggle, $$: () => buttons,
 });
 vm.runInContext(source, ctx);
@@ -38,7 +38,7 @@ assert.equal(properties['--idx'], 4);
 
 ctx.NEW.loader = 'fabric';
 ctx.NEW.critclient = true;
-ctx.CRITCLIENT.map = {fabric: {'1.21.4': true}};
+ctx.CRITCLIENT.creationPack = {fabric: {'1.21.4': true}};
 ctx.syncLoaderToggle();
 assert.deepEqual(buttons.filter(b => !b.disabled).map(b => b.dataset.loader), ['fabric']);
 ctx.STATE.platform = 'win32';

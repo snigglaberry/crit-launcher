@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
+from ..core.http import http_open
 from .catalog import PackageIdentity
 
 NS_SOAP = "http://www.w3.org/2003/05/soap-envelope"
@@ -88,7 +89,7 @@ def _post(url: str, payload: str) -> ET.Element:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with http_open(request, timeout=60) as response:
             text = response.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         text = exc.read().decode("utf-8", "replace")

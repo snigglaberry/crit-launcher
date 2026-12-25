@@ -1,0 +1,4 @@
+certifi>=2026.11.20
+Pillow
+psutil
+pywebview

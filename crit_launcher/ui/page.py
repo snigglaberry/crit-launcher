@@ -5,7 +5,7 @@ import shutil
 import threading
 from pathlib import Path
 
-from ..config.paths import IS_LINUX, PAGE_DIR, RESOURCE_DIR
+from ..config.paths import PAGE_DIR, RESOURCE_DIR
 from ..core.logs import log_exception
 from .assets import (
     HOME_BG_ASSETS,
@@ -60,14 +60,18 @@ def ensure_home_assets() -> dict:
 def prepare_page() -> Path:
     """Return the index.html to load. Compiled builds get a fresh copy in PAGE_DIR so assets/ sits beside it."""
     src = RESOURCE_DIR / "index.html"
-    if IS_LINUX and (RESOURCE_DIR / "index.linux.html").is_file():
-        src = RESOURCE_DIR / "index.linux.html"
     if PAGE_DIR == RESOURCE_DIR:
         return src
     dest = PAGE_DIR / "index.html"
     try:
         PAGE_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dest)
+        # These ship with the page and must be refreshed before it loads, including on upgrades.
+        theme_assets = PAGE_DIR / "assets"
+        theme_assets.mkdir(parents=True, exist_ok=True)
+        for name in ("themes.css", "fallout-preview.svg", "roblox.css", "roblox.js", "roblox-preview.svg",
+                     "wii.css", "wii.js", "wii-preview.svg", "wii-pointer.svg", "appearance.css", "appearance.js"):
+            shutil.copyfile(RESOURCE_DIR / "assets" / name, theme_assets / name)
         return dest
     except OSError:
         log_exception("prepare_page")

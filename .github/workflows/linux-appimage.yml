@@ -25,7 +25,8 @@ jobs:
           "${image[0]}" --appimage-extract >/dev/null
           test -x squashfs-root/AppRun
           test -x squashfs-root/usr/lib/crit/crit
-          cmp index.linux.html squashfs-root/usr/lib/crit/_internal/index.linux.html
+          cmp index.html squashfs-root/usr/lib/crit/_internal/index.html
+          test -s squashfs-root/usr/lib/crit/_internal/certifi/cacert.pem
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux-appimage

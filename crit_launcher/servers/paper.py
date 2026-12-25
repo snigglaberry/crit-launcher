@@ -6,6 +6,7 @@ import time
 import urllib.parse
 import urllib.request
 
+from ..core.http import http_open
 from .constants import PAPER_API, PAPER_USER_AGENT
 from .meta import mc_tuple
 
@@ -16,7 +17,7 @@ def fetch_paper_versions() -> list:
         try:
             req = urllib.request.Request(PAPER_API, headers={"User-Agent": PAPER_USER_AGENT,
                                                              "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=25) as resp:
+            with http_open(req, timeout=25) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             break
         except Exception as exc:
@@ -40,7 +41,7 @@ def fetch_paper_versions() -> list:
 def paper_latest_build(version: str) -> dict:
     req = urllib.request.Request(f"{PAPER_API}/versions/{urllib.parse.quote(version)}/builds",
                                  headers={"User-Agent": PAPER_USER_AGENT, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
+    with http_open(req, timeout=25) as resp:
         builds = json.loads(resp.read().decode("utf-8"))
     if isinstance(builds, dict):
         builds = builds.get("builds", [])

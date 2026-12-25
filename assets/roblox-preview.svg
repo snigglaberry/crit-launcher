@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="192" viewBox="0 0 320 192">
+  <rect width="320" height="192" fill="#191a1f"/>
+  <path d="M0 0h19v192H0z" fill="#272930"/>
+  <g fill="#b9bbc6"><rect x="6" y="12" width="7" height="2" rx="1"/><rect x="6" y="15" width="7" height="2" rx="1"/><rect x="6" y="33" width="7" height="7" rx="2"/><rect x="6" y="57" width="7" height="7" rx="2"/><rect x="6" y="81" width="7" height="7" rx="2"/><rect x="6" y="163" width="7" height="7" rx="2"/></g>
+  <text x="33" y="18" fill="#f7f7f8" font-size="13" font-family="Arial,sans-serif" font-weight="900" font-style="italic">CRIT</text>
+  <rect x="110" y="8" width="116" height="13" rx="4" fill="#32343d"/>
+  <circle cx="277" cy="14" r="7" fill="#626775"/>
+  <path d="M33 34h26" stroke="#f7f7f8" stroke-width="2"/>
+  <rect x="33" y="44" width="273" height="29" rx="4" fill="#272930"/>
+  <rect x="39" y="49" width="19" height="19" rx="3" fill="#3b3d47"/>
+  <path d="M65 54h86m-86 9h133" stroke="#b9bbc6" stroke-width="3"/>
+  <g fill="#32343d"><circle cx="46" cy="93" r="12"/><circle cx="83" cy="93" r="12"/><circle cx="120" cy="93" r="12"/><circle cx="157" cy="93" r="12"/><circle cx="194" cy="93" r="12"/><circle cx="231" cy="93" r="12"/><circle cx="268" cy="93" r="12"/></g>
+  <path d="M43 93h6m-3-3v6" stroke="#f7f7f8" stroke-width="2"/>
+  <path d="M33 119h98" stroke="#f7f7f8" stroke-width="4"/>
+  <rect x="33" y="129" width="63" height="37" rx="4" fill="#536d54"/>
+  <rect x="103" y="129" width="63" height="37" rx="4" fill="#72535e"/>
+  <rect x="173" y="129" width="63" height="37" rx="4" fill="#48617f"/>
+  <rect x="243" y="129" width="63" height="37" rx="4" fill="#80684c"/>
+  <path d="M33 174h43m27 0h48m22 0h39m31 0h48" stroke="#b9bbc6" stroke-width="3"/>
+  <path d="M33 182h28m42 0h29m41 0h25m45 0h28" stroke="#626775" stroke-width="2"/>
+</svg>

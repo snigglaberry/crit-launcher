@@ -10,6 +10,7 @@ catalog_fetch_skin
 catalog_laby
 check_for_updates
 clear_custom_bg
+copy_screenshot
 create_desktop_shortcut
 create_instance
 create_server
@@ -17,6 +18,7 @@ delete_custom_instance_icon
 delete_instance
 delete_instance_content
 delete_saved_skin
+delete_screenshot
 delete_server
 delete_server_content
 dismiss_crash_report
@@ -95,6 +97,7 @@ local_use_ely
 lookup_player_skin
 mute_updates
 open_instance_folder
+open_screenshots_folder
 open_server_folder
 open_url
 pick_import_folder

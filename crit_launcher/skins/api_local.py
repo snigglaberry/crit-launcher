@@ -12,7 +12,7 @@ from ..addons.modrinth import MODRINTH_API
 from ..config.paths import SKINS_DIR
 from ..config.settings import settings_store
 from ..core.fsutil import _write_bytes_atomic
-from ..core.http import USER_AGENT, http_get_json
+from ..core.http import USER_AGENT, http_get_json, http_open
 from ..core.images import PNG_SIG, decode_png_uri, png_uri
 from ..core.logs import log_exception
 from ..instances.store import (
@@ -344,7 +344,7 @@ class LocalSkinsApi:
                     if data is None:
                         req = urllib.request.Request(_cape_url(cape), headers={"User-Agent": USER_AGENT})
                         try:
-                            with urllib.request.urlopen(req, timeout=20) as resp:
+                            with http_open(req, timeout=20) as resp:
                                 texture = resp.read(300_001)
                         except OSError:
                             raise ValueError("Couldn't download that cape. Check your connection.") from None

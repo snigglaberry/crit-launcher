@@ -1,4 +1,4 @@
-// Exercise the actual handlers in both bundled pages with a headless JS bridge.
+// Exercise the actual handlers in the shared bundled page with a headless JS bridge.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,7 +24,7 @@ async function verify(page) {
     $: selector => selector === '#skin-local-reset' ? {addEventListener: (_, fn) => { reset = fn; }} :
       selector === '#skin-current' ? card : stage,
     skinOffline: () => state.active_account.type === 'offline', icon: () => '', esc: String,
-    isFc: () => false, liveNames: () => ['Alice'], showLocalSkinWarning() {}, lockSkins() {}, toast() {},
+    isFc: () => false, isFallout: () => false, liveNames: () => ['Alice'], showLocalSkinWarning() {}, lockSkins() {}, toast() {},
     detectSlim: () => { detections++; return false; }, loadImage: async () => ({}),
     mount3D: (_, img, options) => models.push(options.slim),
     askInstallSupport: async list => list.map(i => i.name), reportLocal: r => { reports.push(r); return r.success; },
@@ -115,4 +115,4 @@ async function verify(page) {
   refresh(); assert.deepEqual([home, profile], [1, 1]);
 }
 
-Promise.all(['index.html', 'index.linux.html'].map(verify)).catch(err => { console.error(err); process.exitCode = 1; });
+verify('index.html').catch(err => { console.error(err); process.exitCode = 1; });

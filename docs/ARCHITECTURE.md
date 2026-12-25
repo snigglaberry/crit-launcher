@@ -14,7 +14,7 @@ crit_launcher/
   config/                paths.py (every folder/file location) and settings.py
   accounts/ skins/ instances/ importers/ addons/ servers/
   minecraft/ horizon/ launch/ updates/ news/ discord/ tunnel/ ui/     one package per feature
-index.html               Windows UI          index.linux.html   Linux UI (picked automatically on Linux)
+index.html               shared Windows and Linux UI
 assets/                  UI artwork (the path is also a raw.githubusercontent URL, do not move it)
 packaging/               windows/critsetup.iss, linux/ (AppImage build)
 tests/                   unit tests + API-surface checks
@@ -33,6 +33,8 @@ tests/                   unit tests + API-surface checks
 4. **Importing has no side effects.** Data folders, the log file and Linux process fixes are set up by
    `bootstrap.init()`, which `app.main.main()` calls first. Tests call it themselves.
 5. **One version string:** `crit_launcher/version.py` (packaging scripts read it).
+6. **One UI page:** both platforms load and package `index.html`. The state snapshot includes Python's
+   `sys.platform`; the page shows Bedrock only on Windows and sizes the loader selector from its visible options.
 
 ## Debugging
 
@@ -40,8 +42,10 @@ tests/                   unit tests + API-surface checks
   `~/.local/share/crit-launcher` on Linux, or `$CRIT_LAUNCHER_DATA`).
 * A traceback names the feature file directly, e.g. `servers/api_process.py`, `addons/curseforge.py`.
 * To find the code behind a page call, search the table below for the method name.
-* Run from source: `python crit.py` (needs `pywebview`; Linux also needs PyQt6 + PyQt6-WebEngine).
+* Run from source: `python -m pip install -r requirements.txt`, then `python crit.py` (Linux also needs PyQt6 + PyQt6-WebEngine).
 * Tests: `python -m unittest discover -s tests` (no GUI needed).
+* HTTPS: use `core.http.http_open` or the fetch/download helpers. They verify against system
+  certificates plus the bundled `certifi` roots, including in packaged builds.
 
 ## e4mc sharing
 

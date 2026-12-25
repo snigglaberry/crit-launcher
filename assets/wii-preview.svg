@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eaebed"/><stop offset=".48" stop-color="#dcdde0"/><stop offset="1" stop-color="#e6e7e9"/></linearGradient>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" y="0" fill="#fff" fill-opacity=".4"/><rect width="4" height="1" y="2" fill="#606a74" fill-opacity=".06"/></pattern>
+    <linearGradient id="lowerLight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5f5f6" stop-opacity="0"/><stop offset=".55" stop-color="#f2f2f3" stop-opacity=".9"/><stop offset="1" stop-color="#f5f5f6" stop-opacity="0"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f0f0f1"/><stop offset="1" stop-color="#d7d8da"/></linearGradient>
+    <linearGradient id="empty" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#efefef"/><stop offset=".45" stop-color="#e0e0e1"/><stop offset="1" stop-color="#d1d2d4"/></linearGradient>
+    <linearGradient id="discBg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e5ebee"/></linearGradient>
+    <radialGradient id="disc" cx=".38" cy=".32" r=".75"><stop stop-color="#fbfcfc"/><stop offset=".5" stop-color="#dde3e7"/><stop offset="1" stop-color="#b4c0c7"/></radialGradient>
+    <linearGradient id="photoTop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb45b"/><stop offset=".5" stop-color="#ee8328"/><stop offset="1" stop-color="#c95710"/></linearGradient>
+    <linearGradient id="photoBg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b98c57"/><stop offset="1" stop-color="#69472b"/></linearGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65dbff"/><stop offset=".45" stop-color="#1fb4ef"/><stop offset="1" stop-color="#087ebf"/></linearGradient>
+    <linearGradient id="forecast" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#35b3f2"/><stop offset=".38" stop-color="#0f7fdb"/><stop offset=".72" stop-color="#0a3fa6"/><stop offset="1" stop-color="#061c74"/></linearGradient>
+    <linearGradient id="news" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#45b649"/><stop offset=".38" stop-color="#20912a"/><stop offset=".74" stop-color="#0f6a1d"/><stop offset="1" stop-color="#063f11"/></linearGradient>
+    <linearGradient id="dockBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8f9fa"/><stop offset=".16" stop-color="#e9ebee"/><stop offset=".55" stop-color="#d7dade"/><stop offset="1" stop-color="#c5c9d0"/></linearGradient>
+    <linearGradient id="dockLine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9abcc9"/><stop offset=".2" stop-color="#58aac8"/><stop offset=".5" stop-color="#3d9bc0"/><stop offset=".8" stop-color="#58aac8"/><stop offset="1" stop-color="#9abcc9"/></linearGradient>
+    <radialGradient id="button" cx=".5" cy=".35" r=".7"><stop stop-color="#fff"/><stop offset=".4" stop-color="#f2f4f5"/><stop offset=".62" stop-color="#dde2e5"/><stop offset=".74" stop-color="#c6cfd5"/><stop offset=".86" stop-color="#eef1f3"/><stop offset="1" stop-color="#b6c5ce"/></radialGradient>
+    <clipPath id="cardClip"><rect width="103" height="63" rx="5"/></clipPath>
+    <g id="emptyCard"><rect width="103" height="63" rx="5" fill="url(#empty)" stroke="#a6a8ab"/><rect x="3" y="3" width="97" height="57" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/></g>
+    <g id="face">
+      <circle cy="12" r="1.5" fill="#3a2a22"/><circle cx="5" cy="12" r="1.5" fill="#3a2a22"/>
+      <path d="M-2 16q3 3.4 6 0" fill="none" stroke="#8b4d3d" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="480" height="300" fill="url(#bg)"/>
+  <rect width="480" height="300" fill="url(#lines)"/>
+  <rect y="182" width="480" height="58" fill="url(#lowerLight)"/>
+
+  <!-- Row 1: Disc, Mii, Photo, Addons -->
+  <g transform="translate(26 14)">
+    <g clip-path="url(#cardClip)">
+      <rect width="103" height="63" fill="url(#discBg)"/>
+      <circle cx="51.5" cy="31.5" r="19" fill="url(#disc)" stroke="#aebac1" stroke-width="1"/>
+      <path d="M51.5 31.5V12.5a19 19 0 0 0-19 19Z" fill="#a8b4bb" opacity=".55"/>
+      <path d="M51.5 31.5h19a19 19 0 0 0-19-19Z" fill="#fff" opacity=".6"/>
+      <circle cx="51.5" cy="31.5" r="13" fill="none" stroke="#fff" stroke-opacity=".65"/>
+      <circle cx="51.5" cy="31.5" r="5" fill="#c4ced3" stroke="#a7b4bc"/><circle cx="51.5" cy="31.5" r="2.2" fill="#f4f6f7"/>
+      <circle cx="51.5" cy="31.5" r="19" fill="none" stroke="#8f9ba2" stroke-opacity=".6"/>
+    </g>
+    <rect width="103" height="63" rx="5" fill="none" stroke="#a3a5a8"/>
+  </g>
+  <g transform="translate(134 14)">
+    <g clip-path="url(#cardClip)">
+      <rect width="103" height="63" fill="#e7dfcc"/>
+      <g fill="#f0d5b8">
+        <rect width="26" height="21" fill="#ead3b6"/><rect x="26" width="26" height="21" fill="#d9c2a6"/><rect x="52" width="26" height="21" fill="#f1e3cd"/><rect x="78" width="25" height="21" fill="#dfc19f"/>
+        <rect y="21" width="26" height="21" fill="#cdb39a"/><rect x="26" y="21" width="26" height="21" fill="#e4cdb5"/><rect x="52" y="21" width="26" height="21" fill="#d9c2a6"/><rect x="78" y="21" width="25" height="21" fill="#f1e3cd"/>
+        <rect y="42" width="26" height="21" fill="#f1e3cd"/><rect x="26" y="42" width="26" height="21" fill="#dfc19f"/><rect x="52" y="42" width="26" height="21" fill="#cdb39a"/><rect x="78" y="42" width="25" height="21" fill="#ead3b6"/>
+      </g>
+      <g>
+        <g transform="translate(13 9)"><path d="M-18 13q0-7 8-7 3-4 10 0 8 0 8 7-6-4-13-2-8-2-13 2Z" fill="#d5685a"/><path d="M-14 30q0-18 14-18t14 18Z" fill="#4d9bcf"/><ellipse rx="10" ry="12" fill="#f6d7b8" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-10 -2q4-6 11-3 7-2 9 5-6-3-10-1-6-3-10-1Z" fill="#4a3327"/><use href="#face"/></g>
+        <g transform="translate(39 9)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#5a9d67"/><ellipse rx="10" ry="12" fill="#edc39e" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-11 -3q-2-8 11-8t11 8q-5-4-11-3-6-1-11 3Z" fill="#6c472c"/><use href="#face"/></g>
+        <g transform="translate(65 9)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#e0a13d"/><ellipse rx="10" ry="12" fill="#f2cda8" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-12 -2-11-7-7-4-3-8 1-4 5-7 10-3 11 2q-8-4-12-2-5-2-11 2Z" fill="#b78344"/><use href="#face"/></g>
+        <g transform="translate(91 9)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#7666b8"/><ellipse rx="10" ry="12" fill="#d9a276" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-9-4q3-6 9-4 6-2 9 4-5-2-9-1-4-1-9 1Z" fill="#2f2825"/><use href="#face"/></g>
+        <g transform="translate(13 30)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#3f8f9c"/><ellipse rx="10" ry="12" fill="#d9a276" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-10-3q2-7 10-5 8-2 10 5-5-3-10-2-5-1-10 2Z" fill="#d2ad6f"/><use href="#face"/></g>
+        <g transform="translate(39 30)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#c96d95"/><ellipse rx="10" ry="12" fill="#b77a50" stroke="#7f573b" stroke-opacity=".5"/><path d="M-10-4q4-5 10-3 6-2 10 3-5-1-10 0-5-1-10 0Z" fill="#4a3327"/><use href="#face"/></g>
+        <g transform="translate(65 30)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#4d9bcf"/><ellipse rx="10" ry="12" fill="#f6d7b8" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-11-1q-2-9 11-9t11 9q-6-4-11-3-5-1-11 3Z" fill="#7b5235"/><use href="#face"/></g>
+        <g transform="translate(91 30)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#d5685a"/><ellipse rx="10" ry="12" fill="#f2cda8" stroke="#b98d6c" stroke-opacity=".5"/><path d="M-11-2-9-7-4-4 0-8 5-4 9-6 11-1q-7-3-11-1-5-2-11 1Z" fill="#b78344"/><use href="#face"/></g>
+        <g transform="translate(13 51)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#5a9d67"/><ellipse rx="10" ry="12" fill="#edc39e" stroke="#b98d6c" stroke-opacity=".5"/><use href="#face"/></g>
+        <g transform="translate(39 51)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#7666b8"/><ellipse rx="10" ry="12" fill="#f6d7b8" stroke="#b98d6c" stroke-opacity=".5"/><use href="#face"/></g>
+        <g transform="translate(65 51)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#e0a13d"/><ellipse rx="10" ry="12" fill="#d9a276" stroke="#b98d6c" stroke-opacity=".5"/><use href="#face"/></g>
+        <g transform="translate(91 51)"><path d="M-16 29q0-16 16-16t16 16Z" fill="#3f8f9c"/><ellipse rx="10" ry="12" fill="#edc39e" stroke="#b98d6c" stroke-opacity=".5"/><use href="#face"/></g>
+      </g>
+    </g>
+    <rect width="103" height="63" rx="5" fill="none" stroke="#a3a5a8"/>
+  </g>
+  <g transform="translate(242 14)">
+    <g clip-path="url(#cardClip)">
+      <rect width="103" height="63" fill="url(#photoBg)"/>
+      <rect width="103" height="21" fill="url(#photoTop)"/>
+      <rect y="1" width="103" height="1.5" fill="#ffe0af" opacity=".7"/>
+      <text x="51.5" y="14" text-anchor="middle" fill="#fff" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="9.5" font-weight="700" style="text-shadow:0 1px 1px #9c4308">Photo Channel</text>
+      <g transform="rotate(-7 22 40)"><rect x="4" y="24" width="32" height="28" rx="1.5" fill="#fbfbf8"/><rect x="6" y="26" width="28" height="21" fill="#2d8bd6"/><circle cx="15" cy="32" r="4" fill="#d9f1ff"/><path d="M6 47l9-11 6 6 9-9 4 14Z" fill="#17609f"/></g>
+      <g transform="rotate(-4 51 37)"><rect x="28" y="20" width="38" height="31" rx="1.5" fill="#fffdf8"/><rect x="31" y="23" width="32" height="22" fill="#7db84a"/><path d="M31 45l10-8 8 4 14-11v15Z" fill="#2f6e25"/><circle cx="48" cy="34" r="5.5" fill="#e84e2b"/><circle cx="48" cy="34" r="2.4" fill="#f6c244"/></g>
+      <g transform="rotate(6 81 41)"><rect x="62" y="24" width="36" height="29" rx="1.5" fill="#fffdf7"/><rect x="65" y="27" width="30" height="21" fill="#35591f"/><circle cx="81" cy="38" r="7" fill="#f5b81d"/><circle cx="81" cy="38" r="3.5" fill="#8a4a1f"/><path d="M65 48l9-7 8 4 13-6v9Z" fill="#1f3e14"/></g>
+    </g>
+    <rect width="103" height="63" rx="5" fill="none" stroke="#a3a5a8"/>
+  </g>
+  <g transform="translate(350 14)">
+    <g clip-path="url(#cardClip)">
+      <rect width="103" height="63" fill="#f5fafd"/>
+      <ellipse cx="51.5" cy="30" rx="34" ry="27" fill="#b8e8fb" opacity=".5"/>
+      <ellipse cx="51.5" cy="48" rx="17" ry="2.2" fill="#718fa2" opacity=".3"/>
+      <path d="M56 21c0-9 10-9 10 0" fill="none" stroke="#168bc2" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M44 23c0-11 11-11 11 0" fill="none" stroke="#38bcea" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M41 23h19l2 19q0 1.6-1.6 1.6H41.6q-1.6 0-1.6-1.6Z" fill="url(#bag)" stroke="#0a77b1"/>
+      <path d="M60 23l7 2.3 1.8 15.7q0 1.6-2 1.9l-5 .6Z" fill="#0f8fc9" stroke="#0a6ca2"/>
+      <path d="M43.5 25v15" stroke="#fff" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="46" y="29" width="9" height="9" rx="1.8" fill="#fff" fill-opacity=".94"/>
+      <path d="M50.5 31v5M48 33.5h5" stroke="#1697d0" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="51.5" y="57" text-anchor="middle" fill="#1379b3" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="10" font-weight="700" style="text-shadow:0 1px 0 #fff">Addons Channel</text>
+    </g>
+    <rect width="103" height="63" rx="5" fill="none" stroke="#a3a5a8"/>
+  </g>
+
+  <!-- Row 2: Servers, Instances, empty, empty -->
+  <g transform="translate(26 81)">
+    <g clip-path="url(#cardClip)">
+      <rect width="103" height="63" fill="url(#forecast)"/>
+      <ellipse cx="20" cy="8" rx="46" ry="28" fill="#8be0ff" opacity=".38"/>
+      <path d="M0 0h103v10C78 18 40 8 0 22Z" fill="#fff" opacity=".12"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="1"><ellipse cx="86" cy="48" rx="27" ry="17"/><ellipse cx="86" cy="48" rx="16" ry="17"/><path d="M59 48h54M86 31v34"/></g>
+      <text x="8" y="18" fill="#fff" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="10" font-weight="700" style="text-shadow:0 1px 2px #0a2860">Servers Channel</text>
+    </g>
+    <rect width="103" height="63" rx="5" fill="none" stroke="#3c7ea6"/>
+  </g>
+  <g transform="translate(134 81)">
+    <g clip-path="url(#cardClip)">
+      <rect width="103" height="63" fill="url(#news)"/>
+      <ellipse cx="20" cy="8" rx="46" ry="28" fill="#a6ed9e" opacity=".32"/>
+      <path d="M0 0h103v11C70 21 38 8 0 25Z" fill="#fff" opacity=".1"/>
+      <g transform="translate(87 48)" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5" stroke-linejoin="round"><path d="M0-10 9-5 0 0-9-5Z"/><path d="M-9-5v10L0 10 9 5V-5"/><path d="M0 0v10"/></g>
+      <text x="8" y="18" fill="#fff" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="10" font-weight="700" style="text-shadow:0 1px 2px #08380e">Instances</text>
+    </g>
+    <rect width="103" height="63" rx="5" fill="none" stroke="#3c854a"/>
+  </g>
+  <use href="#emptyCard" x="242" y="81"/>
+  <use href="#emptyCard" x="350" y="81"/>
+
+  <!-- Row 3: empty silver tiles -->
+  <use href="#emptyCard" x="26" y="148"/>
+  <use href="#emptyCard" x="134" y="148"/>
+  <use href="#emptyCard" x="242" y="148"/>
+  <use href="#emptyCard" x="350" y="148"/>
+
+  <!-- Curved dock -->
+  <path d="M0 214 H86 C112 214 116 246 148 246 H332 C364 246 368 214 394 214 H480 V300 H0 Z" fill="url(#dockBody)"/>
+  <path d="M0 214 H86 C112 214 116 246 148 246 H332 C364 246 368 214 394 214 H480" fill="none" stroke="#f2fafc" stroke-width="4" opacity=".9"/>
+  <path d="M0 214 H86 C112 214 116 246 148 246 H332 C364 246 368 214 394 214 H480" fill="none" stroke="url(#dockLine)" stroke-width="1.8"/>
+  <path d="M0 218 H86 C112 218 116 250 148 250 H332 C364 250 368 218 394 218 H480" fill="none" stroke="#fff" stroke-width="1" opacity=".65"/>
+
+  <!-- Wii button and SD card -->
+  <circle cx="50" cy="258" r="25" fill="url(#button)" stroke="#8fb4c4" stroke-width="1.2"/>
+  <circle cx="50" cy="258" r="21" fill="none" stroke="#fff" stroke-opacity=".85"/>
+  <text x="50" y="265" text-anchor="middle" fill="#80878d" font-family="Trebuchet MS, Segoe UI, sans-serif" font-size="19" font-weight="500" letter-spacing="-.8" style="text-shadow:0 1px 0 #fff">Wii</text>
+  <g transform="translate(87 247)">
+    <rect width="15" height="22" rx="1.5" fill="#fbfcfc" stroke="#7d8b93"/>
+    <path d="M2 1h8l3 3H2Z" fill="#c9d2d7" stroke="#7d8b93" stroke-width=".7"/>
+    <rect x="2.5" y="8" width="10" height="10" rx=".8" fill="#fff" stroke="#a6b3ba" stroke-width=".7"/>
+    <path d="M4.5 11h6M4.5 13.5h6M4.5 16h3.5" stroke="#b7c3ca" stroke-width=".8"/>
+    <rect x="-1" y="20" width="17" height="4" rx="1.5" fill="#a9b4ba" stroke="#7d8b93" stroke-width=".8"/>
+  </g>
+
+  <!-- Clock -->
+  <g font-family="Trebuchet MS, Segoe UI, sans-serif" fill="#6c6f78" style="text-shadow:0 1px 0 rgba(255,255,255,.9)">
+    <text x="232" y="239" text-anchor="middle" font-size="27" letter-spacing="-1.2">12:00</text>
+    <text x="279" y="239" font-size="8.5" font-weight="700">AM</text>
+    <text x="240" y="268" text-anchor="middle" font-size="14">Fri 1/1</text>
+  </g>
+
+  <!-- Mail button -->
+  <circle cx="430" cy="258" r="25" fill="url(#button)" stroke="#8fb4c4" stroke-width="1.2"/>
+  <circle cx="430" cy="258" r="21" fill="none" stroke="#fff" stroke-opacity=".85"/>
+  <g transform="translate(416 248)">
+    <rect width="28" height="19" rx="2" fill="#fbfdfd" stroke="#7b8d99" stroke-width="1.3"/>
+    <path d="M1 1.5 14 11 27 1.5M1 17.5 10.5 9M27 17.5 17.5 9" fill="none" stroke="#7b8d99" stroke-width="1.3"/>
+  </g>
+</svg>

@@ -1,0 +1,296 @@
+/* Theme credits unfold without stretching the other cards in the row. */
+.sty-grid { align-items: start; }
+.sty-card { row-gap: 0; }
+.sty-prev img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sty-card .sty-link {
+  display: block;
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transition: max-height .22s var(--ease), margin-top .22s var(--ease), opacity .18s ease;
+}
+.sty-card:is(:hover, :focus-within) .sty-link {
+  max-height: 3.5em;
+  margin-top: 5px;
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .sty-card.on .sty-link { max-height: 3.5em; margin-top: 5px; opacity: 1; pointer-events: auto; }
+}
+
+/* Two solid phosphor colors; only the CRT glass and interaction effects blend them. */
+.fallout-brand { display: none; }
+.fallout-widgets { display: none; }
+:root[data-style="fallout"] #home-cards { display: none; }
+:root[data-style="fallout"] .home-grid { grid-template-columns: minmax(230px, .8fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); flex: 1 1 0; }
+:root[data-style="fallout"] .fallout-widgets { display: flex; flex-direction: column; gap: 16px; min-height: 0; flex: 1; }
+:root[data-style="fallout"] .fallout-widget { display: flex; flex-direction: column; flex: 1; min-height: 175px; padding: 20px; border: 2px solid var(--accent); }
+:root[data-style="fallout"] .fallout-widget h2 { margin: 0 0 16px; font-size: 13px; font-weight: 600; }
+:root[data-style="fallout"] .fallout-clock { font-size: clamp(28px, 3.5vw, 46px); font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.2; }
+:root[data-style="fallout"] .fallout-widget p { margin: 8px 0 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+:root[data-style="fallout"] .fallout-widget .fallout-widget-foot { margin-top: auto; padding-top: 14px; }
+:root[data-style="fallout"] .fallout-widget-foot strong { font-weight: 400; }
+:root[data-style="fallout"] .fallout-activity-number { display: flex; align-items: baseline; gap: 12px; }
+:root[data-style="fallout"] .fallout-activity-number strong { font-size: 40px; line-height: 1; font-weight: 600; }
+:root[data-style="fallout"] .fallout-activity-number span { font-size: 13px; }
+:root[data-style="fallout"] .nav-item[data-page="screenshots"] { display: flex; }
+:root[data-style="fallout"] {
+  color-scheme: dark;
+  --bg: #030c06;
+  --bg-pattern: none !important;
+  --panel: #030c06;
+  --panel-2: #030c06;
+  --panel-3: #030c06;
+  --panel-3-hover: #030c06;
+  --border: #78ff69;
+  --border-soft: #78ff69;
+  --text: #78ff69;
+  --dim: #78ff69;
+  --faint: #78ff69;
+  --accent: #78ff69 !important;
+  --accent-rgb: 120, 255, 105 !important;
+  --accent-ink: #030c06 !important;
+  --accent-soft: #030c06;
+  --accent-hover: #78ff69 !important;
+  --accent-light: #78ff69 !important;
+  --brand: #78ff69 !important;
+  --brand-light: #78ff69 !important;
+  --danger: #78ff69;
+  --danger-soft: #030c06;
+  --warn: #78ff69;
+  --sidebar-w: 200px;
+  --sidebar-w-collapsed: 200px;
+}
+:root[data-style="fallout"] body {
+  font-family: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  text-shadow: 0 0 5px rgba(120, 255, 105, .22);
+}
+:root[data-style="fallout"] *,
+:root[data-style="fallout"] *::before,
+:root[data-style="fallout"] *::after {
+  border-radius: 0 !important;
+  border-color: var(--accent);
+}
+:root[data-style="fallout"] :is(.modal, .agree-modal, .card, .glass, .input, .cselect-menu,
+  .ctx-menu, .toast, #tooltip, .console, .sb-inner, .seg, .loader-toggle, .switch,
+  .instance-row, .import-row, .addon-card, .account-row, .skin-card) { border-width: 2px; }
+:root[data-style="fallout"] :is(input, button, textarea, select) { font-family: inherit; }
+:root[data-style="fallout"] :is(h1, h2, h3, .section-title, .nav-label, .st-tab, .btn, .sty-name) { letter-spacing: .045em; }
+:root[data-style="fallout"] :is(h1, h2, h3, .section-title, .nav-label, .sty-name) { text-transform: uppercase; }
+:root[data-style="fallout"] :is(#sidebar, #topbar, .modal, .agree-modal, .card, .glass, .cselect-menu, .ctx-menu, .toast, #tooltip, .console, .sb-inner) {
+  background-color: var(--panel);
+  border-color: var(--border);
+  box-shadow: none;
+}
+:root[data-style="fallout"] :is(.btn, .input, .cselect-btn, .seg, .sty-card, .mode-tile) {
+  background-color: var(--panel-2);
+  border-color: var(--border);
+  box-shadow: none;
+}
+:root[data-style="fallout"] :is(.btn, .cselect-btn, .sty-card):hover {
+  background-color: var(--panel-3);
+  border-color: var(--accent);
+}
+:root[data-style="fallout"] :is(.btn.primary, .seg-pill, .checkbox.on, .sty-check) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-shadow: none;
+}
+:root[data-style="fallout"] .btn.primary:hover { background: var(--accent-hover); }
+:root[data-style="fallout"] :is(.nav-item.active, .st-tab.on) {
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+:root[data-style="fallout"] :is(.btn.danger, .toast.error, .tag, .badge) { color: var(--accent); border-color: var(--border); }
+:root[data-style="fallout"] :is(.btn.danger, .tag, .badge) { background: var(--accent-soft); }
+:root[data-style="fallout"] :is(.banner, .addon-notice, .warn-box, .cc-outdated, .import-badge.warn, .md-alert) {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--accent-soft);
+}
+:root[data-style="fallout"] :is(.cl-body, .addon-notice, .md-alert-t, .btn.star-btn) { color: var(--text); }
+:root[data-style="fallout"] :is(.cl-body pre, .cl-body code, .cl-body th, .crop-stage, .home-news, .home-nametag) { background-color: var(--panel-2); }
+:root[data-style="fallout"] .home-nametag { color: var(--text); }
+:root[data-style="fallout"] :is(.instance-row, .import-row, .addon-card, .account-row, .skin-card, .stat-card, .icon-picker-btn):hover {
+  background-color: var(--panel-2);
+  border-color: var(--accent);
+}
+:root[data-style="fallout"] :is(.input, .cselect-btn, .collapse-btn, .nic-oc):hover { border-color: var(--accent); }
+:root[data-style="fallout"] .btn.danger.armed { background: var(--accent); color: var(--accent-ink); }
+:root[data-style="fallout"] :is(#modal-overlay, #settings-overlay, #accounts-overlay, #agree-overlay) { background: rgba(1, 8, 2, .76); }
+:root[data-style="fallout"] .sty-prev { border-color: var(--border); }
+:root[data-style="fallout"] :is(.pt-bar, .boot-bar, .cl-body th, .cl-body code) { background-color: var(--panel-3); }
+:root[data-style="fallout"] #pack-top .pt-bar { background-color: var(--panel-3); }
+:root[data-style="fallout"] .ico svg [fill]:not([fill="none"]),
+:root[data-style="fallout"] svg[viewBox="0 0 23 23"] path { fill: currentColor; }
+:root[data-style="fallout"] .wc-btn.close:is(:hover, :active) { background: var(--accent); color: var(--accent-ink); }
+:root[data-style="fallout"] :is(.switch::after, .bar > div, .boot-bar i) { background: var(--accent); }
+:root[data-style="fallout"] #home-bg { display: none !important; }
+:root[data-style="fallout"] :is(.setting-card:has(#theme-swatches), .setting-card:has(#mode-seg)) { display: none; }
+:root[data-style="fallout"] ::-webkit-scrollbar-thumb { background-color: var(--border); }
+:root[data-style="fallout"] ::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
+:root[data-style="fallout"] ::selection { background: var(--accent); color: var(--accent-ink); text-shadow: none; }
+
+/* Seamless chrome, a wordmark in place of the icon, and a text-only status footer. */
+:root[data-style="fallout"] :is(#sidebar, #topbar) { border: 0; outline: 0; box-shadow: none; }
+:root[data-style="fallout"] #brand { display: none; }
+:root[data-style="fallout"] #sidebar-inner { padding: 84px 14px 16px; overflow-y: auto; }
+:root[data-style="fallout"] .fallout-brand {
+  display: block;
+  flex-shrink: 0;
+  width: calc(var(--sidebar-w) - 20px);
+  min-width: 160px;
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+:root[data-style="fallout"] :is(#nav, #nav-bottom) { gap: 8px; }
+:root[data-style="fallout"] #sidebar .nav-item {
+  min-height: 42px;
+  padding: 10px 8px;
+  justify-content: flex-start;
+  font-size: 11px;
+}
+:root[data-style="fallout"] #sidebar .nav-label { max-width: none; margin-left: 8px; opacity: 1; }
+:root[data-style="fallout"] #sidebar .nav-item.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+:root[data-style="fallout"] #sidebar .nav-item::before { display: none; }
+:root[data-style="fallout"] #sidebar .nav-item:hover:not(.active) { background: rgba(120, 255, 105, .12); }
+:root[data-style="fallout"] #topbar {
+  position: relative;
+  z-index: 6;
+  width: calc(100% + var(--sidebar-w));
+  margin-left: calc(-1 * var(--sidebar-w));
+  padding-left: 20px;
+  column-gap: 24px;
+}
+:root[data-style="fallout"] #topbar-history { min-width: 0; }
+:root[data-style="fallout"] #topbar-history .mr-nav-btn { flex-shrink: 0; }
+:root[data-style="fallout"] #page-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+:root[data-style="fallout"] #app { padding-bottom: 36px; }
+:root[data-style="fallout"] #sidebar-stats {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 24px;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+:root[data-style="fallout"] #sidebar-stats .ico { display: none; }
+:root[data-style="fallout"] #sidebar-stats .stat-val { display: inline; }
+:root[data-style="fallout"] #stat-running::before { content: "INSTANCES:"; }
+:root[data-style="fallout"] #stat-time::before { content: "TIME PLAYED:"; }
+
+/* Remove tinted fills and dimmed text inherited from the standard interface. */
+:root[data-style="fallout"] :is(.skin-thumb, .sc-stage, .home-news, .home-nametag, .face, .tag, .badge,
+  .banner, .addon-notice, .warn-box, .cc-outdated, .import-badge, .md-alert, .switch,
+  .switch.on, .seg, .loader-toggle, .console, .sd-addr, .fca-itile, .addon-src button.on,
+  .cl-body pre, .cl-body code, .cl-body th) {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--accent);
+}
+:root[data-style="fallout"] :is(.input, textarea, select)::placeholder { color: var(--text); opacity: 1; }
+:root[data-style="fallout"] :is(.btn[disabled], .loader-toggle button:disabled, .home-launch-text .ls,
+  .mr-nav-btn:disabled, .pager button:disabled, .fca-ibtn[disabled], .cselect.disabled .cselect-btn,
+  .cselect-opt.disabled, .check-row.disabled, .crash-issue.fixed, .cv-row.off, .fc-acard.off,
+  #skins-body.locked, .cr-file, .cr-desc, .account-type, .sty-desc) { opacity: 1; }
+:root[data-style="fallout"] :is(.tag.ok, .tag.warn, .btn.star-btn, .cl-body a, .ci-note,
+  .crash-issue.fixed .ci-ico, .fc-acard.done .fc-ainst, .md-alert .md-alert-t) { color: var(--text); }
+:root[data-style="fallout"] :is(.loader-pill, .seg-pill, .boot-bar i, .bar > div, .pt-bar > div) {
+  background: var(--accent);
+  box-shadow: none;
+}
+:root[data-style="fallout"] :is(.loader-toggle button.on, .seg button.on) { color: var(--accent-ink); }
+:root[data-style="fallout"] :is(.launch-split, .home-launch-menu) {
+  border: 2px solid var(--accent);
+  box-shadow: none;
+}
+:root[data-style="fallout"] #launch-pick { border-left: 2px solid var(--accent-ink); }
+:root[data-style="fallout"] #launch-pick .cselect-caret { opacity: 1; }
+
+/* Keep the terminal's frames on content and fields, with clean, unboxed actions. */
+:root[data-style="fallout"] button:not(.switch) { border: 0; box-shadow: none; }
+:root[data-style="fallout"] .sty-prev { border: 0; }
+:root[data-style="fallout"] .st-tab.on { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px; }
+:root[data-style="fallout"] button:not(.switch):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 1000px) {
+  :root[data-style="fallout"] .fallout-brand { font-size: 20px; }
+  :root[data-style="fallout"] #topbar { column-gap: 12px; }
+  :root[data-style="fallout"] #topbar-history { column-gap: 6px; }
+}
+@media (max-width: 760px) {
+  :root[data-style="fallout"] { --sidebar-w: 64px; --sidebar-w-collapsed: 64px; }
+  :root[data-style="fallout"] #sidebar-inner { padding-left: 8px; padding-right: 8px; }
+  :root[data-style="fallout"] .fallout-brand { font-size: 18px; letter-spacing: .04em; }
+  :root[data-style="fallout"] #sidebar .nav-item { justify-content: center; padding: 10px 0; }
+  :root[data-style="fallout"] #sidebar .nav-label { display: none; }
+  :root[data-style="fallout"] #topbar { padding-left: 16px; column-gap: 12px; }
+  :root[data-style="fallout"] #topbar .chip-txt { display: none; }
+}
+
+/* The glass sits above menus, modals, tooltips and the loading screen; never catches input.
+   No page-wide color filter: artwork, screenshots and skin canvases retain their colors. */
+#fallout-crt { display: none; }
+:root[data-style="fallout"] #fallout-crt {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100010;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+#fallout-crt::before, #fallout-crt::after { content: ""; position: absolute; pointer-events: none; }
+#fallout-crt::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 38%, rgba(1, 8, 2, .26) 78%, rgba(1, 8, 2, .65) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 5, 1, .22) 0, rgba(0, 5, 1, .22) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg, rgba(120, 255, 105, .025) 0, rgba(120, 255, 105, .025) 1px, transparent 1px, transparent 3px);
+  animation: fallout-phosphor 7s linear infinite;
+}
+#fallout-crt::after {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18%;
+  background: linear-gradient(transparent, rgba(120, 255, 105, .035) 50%, rgba(120, 255, 105, .065) 94%, transparent);
+  animation: fallout-refresh 11s linear infinite;
+  will-change: transform;
+}
+@keyframes fallout-refresh { from { transform: translateY(-100%); } to { transform: translateY(660%); } }
+@keyframes fallout-phosphor { 0%, 100% { opacity: .96; } 17%, 39%, 71% { opacity: 1; } 19%, 41%, 73% { opacity: .94; } }
+:root[data-motion="reduced"] #fallout-crt::before { animation: none !important; }
+:root[data-motion="reduced"] #fallout-crt::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #fallout-crt::before { animation: none !important; }
+  #fallout-crt::after { display: none; }
+}

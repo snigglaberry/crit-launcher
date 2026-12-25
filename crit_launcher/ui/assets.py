@@ -7,7 +7,7 @@ import urllib.request
 from pathlib import Path
 
 from ..config.paths import APP_DIR, DATA_DIR, IS_LINUX, PAGE_DIR, RESOURCE_DIR
-from ..core.http import USER_AGENT
+from ..core.http import USER_AGENT, http_open
 from ..core.logs import log_exception
 
 
@@ -91,7 +91,7 @@ def _seed_local_asset(rel: str, dest: Path, min_size: int = 1) -> bool:
 def _download_asset(url: str, dest: Path, magics=None) -> bool:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with http_open(req, timeout=20) as r:
             data = r.read()
         if not data.startswith(tuple(magics) if magics else (_PNG_MAGIC,)):
             return False

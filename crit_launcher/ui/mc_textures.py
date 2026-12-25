@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 from ..config.paths import VERSIONS_DIR
-from ..core.http import USER_AGENT, http_get_json
+from ..core.http import USER_AGENT, http_get_json, http_open
 from ..core.logs import log_exception
 from ..minecraft.constants import VERSION_MANIFEST_URL
 from .assets import (
@@ -116,7 +116,7 @@ def _mc_download_client():
         url = http_get_json(entry["url"])["downloads"]["client"]["url"]
         dest = MC_TEX_DIR / "_client.part"
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+        with http_open(req, timeout=60) as r, open(dest, "wb") as f:
             shutil.copyfileobj(r, f)
         return dest
     except Exception:

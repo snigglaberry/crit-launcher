@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from ..core.http import USER_AGENT, http_get_json
+from ..core.http import USER_AGENT, http_get_json, http_open
 from ..core.images import PNG_SIG, decode_png_uri, png_uri
 
 
@@ -31,7 +31,7 @@ def fetch_texture_uri(url, ely=False):
         return None
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with http_open(req, timeout=20) as resp:
             data = resp.read(400_001)
         if len(data) > 400_000 or not data.startswith(PNG_SIG):
             return None
@@ -93,7 +93,7 @@ def _fetch_named_skin(name: str):
 def _fetch_skin_png(url: str):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "image/png,*/*"})
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with http_open(req, timeout=20) as resp:
             data = resp.read(200_001)
     except Exception:
         return None

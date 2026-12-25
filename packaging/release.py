@@ -42,7 +42,7 @@ def main():
     sign = commands.add_parser("sign", help="Write SHA256SUMS and SHA256SUMS.sig beside the assets.")
     sign.add_argument("--key", type=Path, required=True, help="Path to the private PKCS#8 PEM file.")
     for sub in (sign, commands.add_parser("verify", help="Check the signature and every listed binary.")):
-        sub.add_argument("--tag", required=True, help="Exact GitHub release tag, e.g. v1.9.")
+        sub.add_argument("--tag", required=True, help="Exact GitHub release tag, e.g. v2.0.")
         sub.add_argument("assets", nargs="+", type=Path)
     args = parser.parse_args()
     assets = sorted((p.resolve() for p in args.assets), key=lambda p: p.name)

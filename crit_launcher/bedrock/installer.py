@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+from ..core.http import http_open
 from ..core.system import CREATE_NO_WINDOW
 from ..instances.store import (
     bedrock_instance_download_dir,
@@ -69,7 +70,7 @@ def _download(url: str, dest: Path, label: str, tracker=None) -> None:
     request = urllib.request.Request(url, headers={
         "User-Agent": "CritLauncher/1.0 (+https://critlauncher.xyz)"})
     try:
-        with urllib.request.urlopen(request, timeout=60) as response, open(tmp, "wb") as out:
+        with http_open(request, timeout=60) as response, open(tmp, "wb") as out:
             total = int(response.headers.get("Content-Length") or 0)
             if tracker is not None:
                 tracker.set_task(f"Downloading {label}", force=True)

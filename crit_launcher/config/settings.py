@@ -7,7 +7,7 @@ from .paths import SETTINGS_FILE
 
 
 THEMES = ("green", "blue", "purple", "red", "orange", "pink", "white", "custom")
-UI_STYLES = ("default", "minecraft", "microsoft", "modrinth", "fastclient", "sklauncher", "leather")
+UI_STYLES = ("default", "minecraft", "microsoft", "modrinth", "fastclient", "sklauncher", "leather", "fallout", "roblox", "wii")
 ADDON_VIEWS = ("browse", "installed")
 ADDON_SOURCES = ("modrinth", "curseforge")
 COLOR_MODES = ("dark", "light", "oled")

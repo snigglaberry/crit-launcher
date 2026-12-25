@@ -11,7 +11,7 @@ from pathlib import Path
 from ..config.paths import RUNTIME_DIR
 from ..config.settings import settings_store
 from ..core.fsutil import file_sha256
-from ..core.http import USER_AGENT, http_download, http_get_json
+from ..core.http import USER_AGENT, http_download, http_get_json, http_open
 from ..core.logs import log_exception
 from ..skins.textures import fetch_texture_uri
 from .errors import AuthError
@@ -36,7 +36,7 @@ def ely_post(url: str, payload: dict, token=None):
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
+        with http_open(req, timeout=25) as resp:
             raw = resp.read()
             return resp.status, (json.loads(raw.decode("utf-8")) if raw.strip() else {})
     except urllib.error.HTTPError as exc:

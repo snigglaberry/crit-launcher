@@ -1,6 +1,6 @@
 
 #define MyAppName "crit launcher"
-#define MyAppVersion "1.9"
+#define MyAppVersion "2.0"
 #define MyAppPublisher "CRIT"
 #define MyAppURL "https://critlauncher.xyz"
 #define MyAppExeName "crit.exe"

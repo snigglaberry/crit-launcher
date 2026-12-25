@@ -471,14 +471,15 @@ h1 { font-size: 22px; font-weight: 680; margin-bottom: 4px; }
 .input::placeholder { color: var(--faint); }
 input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .loader-toggle {
-  position: relative; display: grid; grid-template-columns: repeat(6, 1fr);
+  position: relative; display: grid; grid-template-columns: repeat(var(--loader-count), 1fr);
   padding: 3px; gap: 0;
   background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px;
   --idx: 0;
+  --loader-count: 5;
 }
 .loader-pill {
   position: absolute; top: 3px; bottom: 3px; left: 3px;
-  width: calc((100% - 6px) / 6);
+  width: calc((100% - 6px) / var(--loader-count));
   background: var(--accent); border-radius: 8px;
   transform: translateX(calc(var(--idx) * 100%));
   transition: transform 0.3s var(--ease);
@@ -489,6 +490,7 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 }
 .loader-toggle button:hover { color: var(--text); }
 .loader-toggle button.on { color: var(--accent-ink); }
+.loader-toggle button[hidden] { display: none; }
 .row-hidden { display: none; }
 .row-show { animation: rise 0.32s var(--ease) both; }
 .hint { color: var(--faint); font-size: 12px; margin-top: 6px; }
@@ -658,16 +660,37 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .crash-foot { display: flex; align-items: center; gap: 8px; padding-top: 15px; margin-top: 4px; border-top: 1px solid var(--border-soft); flex-wrap: wrap; }
 .crash-foot .grow { flex: 1; min-width: 140px; }
 .target-empty { padding: 14px; color: var(--dim); text-align: center; }
-.shots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; max-height: 60vh; overflow-y: auto; }
-.shot { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 16/9; background: var(--panel-2); }
-.shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s var(--ease); }
-.shot:hover img { transform: scale(1.05); }
-.shot { padding: 0; cursor: pointer; position: relative; }
-.shot-ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: var(--dim); }
-.shot-view-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.shot-view-name { color: var(--dim); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shot-view-img { max-height: 60vh; display: flex; justify-content: center; }
-.shot-view-img img { max-width: 100%; max-height: 60vh; border-radius: 10px; border: 1px solid var(--border); object-fit: contain; }
+.shots-toolbar, .shot-view-bar, .shot-actions, .shot-pagination { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shots-toolbar { justify-content: space-between; margin-bottom: 18px; }
+.shots-summary { margin: 0; color: var(--dim); font-size: 12px; }
+.shots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; max-height: 60vh; overflow-y: auto; padding: 4px; }
+.shot { display: flex; flex-direction: column; padding: 0; text-align: left; color: var(--text); cursor: pointer; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--panel-2); }
+.shot-thumb { display: grid; place-items: center; width: 100%; aspect-ratio: 16/9; overflow: hidden; background: var(--bg); }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s var(--ease); }
+.shot:hover img { transform: scale(1.035); }
+.shot:hover { border-color: var(--text); }
+.shot:active { transform: scale(.985); }
+.shot-caption { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 13px; }
+.shot-caption strong { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shot-caption time { color: var(--dim); font-size: 11px; }
+.shot-ph { display: grid; place-items: center; color: var(--dim); }
+.shot-view-bar { margin-bottom: 14px; justify-content: space-between; }
+.shot-view-bar.shot-actions { justify-content: flex-start; }
+.shot-actions > [data-shot-delete] { margin-left: auto; }
+.shot-view-heading { min-width: 0; flex: 1 1 210px; }
+.shot-view-name { display: block; margin-bottom: 5px; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+.shot-view-meta { color: var(--dim); font-size: 11px; }
+.shot-actions .btn, .shots-toolbar .btn, .shot-pagination .btn { min-height: 40px; }
+.shot-view-img { width: 100%; aspect-ratio: 16/9; min-height: 180px; max-height: 55vh; display: flex; justify-content: center; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.shot-view-img img { display: block; max-width: 100%; max-height: 55vh; object-fit: contain; }
+.shot-pagination { justify-content: space-between; margin-top: 14px; }
+.shot-pagination span { font-size: 12px; color: var(--dim); }
+.shot-panel { margin-bottom: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); }
+.shot-panel h3 { margin: 0 0 7px; font-size: 14px; }
+.shot-panel p { margin: 0 0 14px; font-size: 12px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.shot-panel [role="status"]:empty { display: none; }
+:is(.shot, .shot-view button, .shots-toolbar button):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .shot, .shot img { transition: none; transform: none !important; } }
 .dep-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
 #dep-section { margin-bottom: 4px; }
 .disk-size { font-variant-numeric: tabular-nums; }
@@ -1400,7 +1423,7 @@ input[type=range].input::-moz-range-thumb { width: 14px; height: 14px; border-ra
 
                       
 #shots-page-body .shots-grid { max-height: calc(100vh - 250px); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-#shots-page-body .shot-view-img, #shots-page-body .shot-view-img img { max-height: calc(100vh - 250px); }
+#shots-page-body .shot-view-img, #shots-page-body .shot-view-img img { max-height: min(55vh, calc(100vh - 340px)); }
 
                                                                                  
 :root[data-style="modrinth"] { --sidebar-w-collapsed: 62px; --accent-soft: transparent; }
@@ -2954,8 +2977,13 @@ button.mra-install { cursor: pointer; font-family: inherit; }
 .e4mc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .e4mc-wrap [hidden] { display: none; }
 </style>
+<link rel="stylesheet" href="assets/themes.css" />
+<link rel="stylesheet" href="assets/wii.css" />
+<link rel="stylesheet" href="assets/appearance.css" />
+<link rel="stylesheet" href="assets/roblox.css" />
 </head>
 <body class="compact">
+<div id="fallout-crt" aria-hidden="true"></div>
 <div id="agree-overlay" aria-hidden="true">
   <div class="agree-modal" role="dialog" aria-modal="true" aria-labelledby="agree-title">
     <div class="agree-title" id="agree-title">Before you play</div>
@@ -3079,6 +3107,7 @@ button.mra-install { cursor: pointer; font-family: inherit; }
   </aside>
   <div id="main">
     <header id="topbar">
+      <span class="fallout-brand">CRIT LAUCHER</span>
       <button type="button" class="mc-btn mc-back" data-go="home">Back</button>
       <div id="topbar-history">
         <div id="page-title">Home</div>
@@ -3140,6 +3169,20 @@ button.mra-install { cursor: pointer; font-family: inherit; }
       <div class="home-grid">
           <div class="home-left">
             <div class="home-cards" id="home-cards"><div class="home-skin" id="home-skin"></div></div>
+            <div class="fallout-widgets">
+              <section class="fallout-widget" aria-labelledby="fallout-time-heading">
+                <h2 id="fallout-time-heading">Local time</h2>
+                <time class="fallout-clock" id="fallout-clock"></time>
+                <p id="fallout-date"></p>
+                <p class="fallout-widget-foot">Time played <strong id="fallout-playtime">0m</strong></p>
+              </section>
+              <section class="fallout-widget" aria-labelledby="fallout-activity-heading">
+                <h2 id="fallout-activity-heading">Instance activity</h2>
+                <div class="fallout-activity-number"><strong id="fallout-running">0</strong><span>running</span></div>
+                <p id="fallout-activity-detail">No instances running.</p>
+                <p class="fallout-widget-foot" id="fallout-library-count">0 in library</p>
+              </section>
+            </div>
             <div class="fc-chips" id="fc-chips"></div>
           </div>
           <div class="glass home-news" id="home-changelog"></div>
@@ -3269,7 +3312,7 @@ button.mra-install { cursor: pointer; font-family: inherit; }
                     <button data-loader="forge">Forge</button>
                     <button data-loader="neoforge">NeoForge</button>
                     <button data-loader="horizon">Horizon</button>
-                    <button data-loader="bedrock">Bedrock</button>
+                    <button data-loader="bedrock" hidden disabled>Bedrock</button>
                   </div>
                 </div>
                 <div class="field" id="version-field"><label id="version-label">Minecraft version</label><div id="version-select"></div>
@@ -3472,7 +3515,34 @@ button.mra-install { cursor: pointer; font-family: inherit; }
         </div>
         </section>
         <section class="st-pane" id="st-pane-personalization" role="tabpanel">
-          <h2>Personalization</h2><p class="st-sub">Adjust how the launcher behaves.</p>
+          <h2>Personalization</h2><p class="st-sub">Adjust the launcher's colors and behavior.</p>
+        <div id="personalization-colors">
+          <div class="appearance-options">
+            <section class="card setting-card appearance-widget" aria-labelledby="accent-heading">
+              <h3 id="accent-heading">Color</h3><p class="appearance-help">Your accent, throughout the launcher.</p>
+              <div class="theme-swatches" id="theme-swatches" role="group" aria-labelledby="accent-heading">
+                <button type="button" class="theme-swatch" data-theme="green" style="background:#4ade80" data-tip="Green" aria-label="Green"></button>
+                <button type="button" class="theme-swatch" data-theme="blue" style="background:#60a5fa" data-tip="Blue" aria-label="Blue"></button>
+                <button type="button" class="theme-swatch" data-theme="purple" style="background:#a78bfa" data-tip="Purple" aria-label="Purple"></button>
+                <button type="button" class="theme-swatch" data-theme="red" style="background:#f05252" data-tip="Red" aria-label="Red"></button>
+                <button type="button" class="theme-swatch" data-theme="orange" style="background:#fb923c" data-tip="Orange" aria-label="Orange"></button>
+                <button type="button" class="theme-swatch" data-theme="pink" style="background:#f472b6" data-tip="Pink" aria-label="Pink"></button>
+                <button type="button" class="theme-swatch" data-theme="white" style="background:#f4f4f5" data-tip="White" aria-label="White"></button>
+                <button type="button" class="theme-swatch custom" data-theme="custom" data-tip="Custom color" aria-label="Choose a custom color"></button>
+              </div>
+              <div class="appearance-color-value"><i id="acc-chip" aria-hidden="true"></i><b id="acc-name">Green</b><span id="acc-hex">#4ADE80</span></div>
+            </section>
+            <section class="card setting-card appearance-widget" aria-labelledby="mode-heading">
+              <h3 id="mode-heading">Color mode</h3><p class="appearance-help">Set the brightness of your workspace.</p>
+              <div class="mode-grid" id="mode-seg" role="radiogroup" aria-labelledby="mode-heading">
+                <button type="button" class="mode-tile" data-mode="light" role="radio" aria-checked="false" style="--pb:#f2f4f7;--pp:#ffffff;--pl:#d3d8df"><span class="mt-prev" aria-hidden="true"><span class="mt-side"><i></i><i></i><i></i></span><span class="mt-main"><i></i><i></i><i></i></span></span><span class="mt-name">Light</span><span class="mt-check"><span class="ico" data-icon="check" data-size="13"></span></span></button>
+                <button type="button" class="mode-tile on" data-mode="dark" role="radio" aria-checked="true" style="--pb:#0f1115;--pp:#171a20;--pl:#2a2e38"><span class="mt-prev" aria-hidden="true"><span class="mt-side"><i></i><i></i><i></i></span><span class="mt-main"><i></i><i></i><i></i></span></span><span class="mt-name">Dark</span><span class="mt-check"><span class="ico" data-icon="check" data-size="13"></span></span></button>
+                <button type="button" class="mode-tile" data-mode="oled" role="radio" aria-checked="false" style="--pb:#000000;--pp:#0b0c0e;--pl:#23262c"><span class="mt-prev" aria-hidden="true"><span class="mt-side"><i></i><i></i><i></i></span><span class="mt-main"><i></i><i></i><i></i></span></span><span class="mt-name">OLED</span><span class="mt-check"><span class="ico" data-icon="check" data-size="13"></span></span></button>
+              </div>
+            </section>
+          </div>
+          <p class="appearance-fixed-note">This theme uses its original color palette.</p>
+        </div>
 
         <div class="card setting-card pz-card" id="card-custombg">
           <div class="pz-head"><span class="pz-ico"><span class="ico" data-icon="image" data-size="19"></span></span><div><div class="pz-title">Custom background</div><div class="pz-sub">Use your own image behind the launcher. Works on every theme that shows a background.</div></div></div>
@@ -3497,26 +3567,25 @@ button.mra-install { cursor: pointer; font-family: inherit; }
             <span><span class="t" style="display:block">Discord status</span><span class="d" style="display:block">Show "Playing Crit Launcher" on your Discord profile.</span></span>
             <span class="switch" id="set-rpc"></span></button>
         </div>
-        <div class="card setting-card pz-card">
-                  <div class="pz-head"><span class="pz-ico"><span class="ico" data-icon="sun" data-size="19"></span></span><div><div class="pz-title">Color mode</div><div class="pz-sub">Light, dark, or OLED for true black on OLED screens.</div></div></div>
-                  <div class="mode-grid" id="mode-seg" role="radiogroup" aria-label="Color mode"><button type="button" class="mode-tile" data-mode="light" style="--pb:#f2f4f7;--pp:#ffffff;--pl:#d3d8df"><span class="mt-prev"><span class="mt-side"><i></i><i></i><i></i></span><span class="mt-main"><i></i><i></i><i></i></span></span><span class="mt-name">Light</span><span class="mt-desc">Bright and clean</span><span class="mt-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="mode-tile on" data-mode="dark" style="--pb:#0f1115;--pp:#171a20;--pl:#2a2e38"><span class="mt-prev"><span class="mt-side"><i></i><i></i><i></i></span><span class="mt-main"><i></i><i></i><i></i></span></span><span class="mt-name">Dark</span><span class="mt-desc">Easy on the eyes</span><span class="mt-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="mode-tile" data-mode="oled" style="--pb:#000000;--pp:#0b0c0e;--pl:#23262c"><span class="mt-prev"><span class="mt-side"><i></i><i></i><i></i></span><span class="mt-main"><i></i><i></i><i></i></span></span><span class="mt-name">OLED</span><span class="mt-desc">True black</span><span class="mt-check"><span class="ico" data-icon="check" data-size="13"></span></span></button></div>
-                </div>
-        <div class="card setting-card pz-card">
-                  <div class="pz-head"><span class="pz-ico"><span class="ico" data-icon="palette" data-size="19"></span></span><div><div class="pz-title">Accent colour</div><div class="pz-sub">Choose a preset, or tap the rainbow circle to mix your own.</div></div><div class="pz-aside"><i id="acc-chip"></i><b id="acc-name">Green</b><span id="acc-hex">#4ADE80</span></div></div>
-                  <div class="theme-swatches" id="theme-swatches"><button class="theme-swatch" data-theme="green" style="background:#4ade80" data-tip="Green" aria-label="Green theme"></button><button class="theme-swatch" data-theme="blue" style="background:#60a5fa" data-tip="Blue" aria-label="Blue theme"></button><button class="theme-swatch" data-theme="purple" style="background:#a78bfa" data-tip="Purple" aria-label="Purple theme"></button><button class="theme-swatch" data-theme="red" style="background:#f05252" data-tip="Red" aria-label="Red theme"></button><button class="theme-swatch" data-theme="orange" style="background:#fb923c" data-tip="Orange" aria-label="Orange theme"></button><button class="theme-swatch" data-theme="pink" style="background:#f472b6" data-tip="Pink" aria-label="Pink theme"></button><button class="theme-swatch" data-theme="white" style="background:#f4f4f5" data-tip="White" aria-label="White theme"></button><button class="theme-swatch custom" data-theme="custom" data-tip="Custom colour" aria-label="Custom colour"></button></div>
-                </div>
         </section>
         <section class="st-pane" id="st-pane-themes" role="tabpanel">
-          <h2>Themes</h2><p class="st-sub">Choose the launcher layout.</p>
-        <div class="card setting-card pz-card">
-                  <div class="pz-head"><span class="pz-ico"><span class="ico" data-icon="layout-dashboard" data-size="19"></span></span><div><div class="pz-title">Theme</div><div class="pz-sub">Pick how the whole launcher looks and is laid out. Switching runs a quick loading screen.</div></div></div>
+          <h2>Themes</h2><p class="st-sub">Browse layouts. Apply the one you like.</p>
+        <div class="card setting-card theme-gallery" role="group" aria-roledescription="carousel" aria-label="Launcher themes">
+          <div class="theme-gallery-head">
+            <div class="theme-gallery-controls"><button type="button" id="theme-prev" aria-label="Previous themes" aria-controls="style-seg"><span class="ico" data-icon="chevron-left" data-size="20"></span></button><button type="button" id="theme-next" aria-label="Next themes" aria-controls="style-seg"><span class="ico" data-icon="chevron-right" data-size="20"></span></button></div>
+          </div>
                   <div class="sty-grid" id="style-seg" role="radiogroup" aria-label="Theme"><button type="button" class="sty-card on" data-style="default" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="96" fill="#0f1218"/><rect x="6" y="6" width="34" height="84" rx="8" fill="#161b24"/><rect x="11" y="13" width="24" height="7" rx="3.5" fill="#4ade80"/><rect x="11" y="25" width="24" height="5" rx="2.5" fill="#262d3a"/><rect x="11" y="34" width="24" height="5" rx="2.5" fill="#262d3a"/><rect x="11" y="43" width="24" height="5" rx="2.5" fill="#262d3a"/><rect x="46" y="8" width="44" height="7" rx="3.5" fill="#e8eaf0" opacity=".85"/><rect x="46" y="22" width="52" height="30" rx="8" fill="#1a202b"/><rect x="104" y="22" width="50" height="30" rx="8" fill="#1a202b"/><rect x="46" y="58" width="108" height="32" rx="8" fill="#1a202b"/><rect x="52" y="66" width="30" height="5" rx="2.5" fill="#4ade80"/><rect x="52" y="76" width="60" height="4" rx="2" fill="#2c3443"/></svg></span><span class="sty-name">Default</span><span class="sty-desc sty-link" data-ext="https://critlauncher.xyz" role="link" tabindex="0">critlauncher.xyz</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="sty-card" data-style="minecraft" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="mcp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cbbe6"/><stop offset=".5" stop-color="#a9c297"/><stop offset="1" stop-color="#4f6c3a"/></linearGradient></defs><rect width="160" height="96" fill="url(#mcp1)"/><rect x="34" y="8" width="92" height="14" fill="#a8a29c" stroke="#3a3735" stroke-width="2"/><rect x="118" y="20" width="30" height="5" fill="#ffff00" transform="rotate(-15 133 22)"/><rect x="40" y="36" width="80" height="11" fill="#6f6f6f" stroke="#000" stroke-width="2"/><rect x="40" y="51" width="80" height="11" fill="#6f6f6f" stroke="#000" stroke-width="2"/><rect x="40" y="66" width="80" height="11" fill="#6f6f6f" stroke="#000" stroke-width="2"/><rect x="40" y="82" width="38" height="10" fill="#6f6f6f" stroke="#000" stroke-width="2"/><rect x="82" y="82" width="38" height="10" fill="#6f6f6f" stroke="#000" stroke-width="2"/></svg></span><span class="sty-name">Minecraft</span><span class="sty-desc sty-link" data-ext="https://critlauncher.xyz" role="link" tabindex="0">critlauncher.xyz</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="sty-card" data-style="microsoft" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="msp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9159"/><stop offset="1" stop-color="#2e3a26"/></linearGradient></defs><rect width="160" height="96" fill="url(#msp1)"/><rect x="0" y="0" width="46" height="96" fill="#f2f2f2"/><rect x="0" y="0" width="46" height="11" fill="#e9e9e9"/><rect x="6" y="4" width="4" height="4" rx="1" fill="#3c8527"/><rect x="14" y="5" width="20" height="2" rx="1" fill="#b8b8b8"/><rect x="5" y="17" width="36" height="8" rx="3" fill="#dcdcdc"/><rect x="10" y="20" width="18" height="2" rx="1" fill="#8a8a8a"/><rect x="10" y="30" width="22" height="2" rx="1" fill="#8a8a8a"/><rect x="10" y="39" width="17" height="2" rx="1" fill="#8a8a8a"/><rect x="10" y="48" width="24" height="2" rx="1" fill="#8a8a8a"/><rect x="10" y="86" width="16" height="2" rx="1" fill="#b6b6b6"/><rect x="58" y="18" width="74" height="13" rx="1" fill="#ffffff" opacity=".92"/><rect x="54" y="72" width="80" height="14" fill="#3c8527"/><rect x="79" y="77.5" width="30" height="3" fill="#ffffff"/></svg></span><span class="sty-name">Microsoft</span><span class="sty-desc sty-link" data-ext="https://www.minecraft.net" role="link" tabindex="0">minecraft.net</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="sty-card" data-style="modrinth" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="96" fill="#16181c"/><rect width="160" height="10" fill="#1d2025"/><rect x="5" y="3" width="26" height="4" rx="2" fill="#1bd96a"/><rect y="10" width="16" height="86" fill="#1d2025"/><rect x="4" y="16" width="8" height="8" rx="3" fill="#1bd96a"/><rect x="4" y="29" width="8" height="8" rx="3" fill="#2d3138"/><rect x="4" y="42" width="8" height="8" rx="3" fill="#2d3138"/><rect x="4" y="55" width="8" height="8" rx="3" fill="#2d3138"/><rect x="24" y="17" width="48" height="28" rx="7" fill="#1d2025"/><rect x="78" y="17" width="48" height="28" rx="7" fill="#1d2025"/><rect x="132" y="17" width="22" height="28" rx="7" fill="#1d2025"/><rect x="24" y="51" width="48" height="38" rx="7" fill="#1d2025"/><rect x="78" y="51" width="48" height="38" rx="7" fill="#1d2025"/><rect x="30" y="23" width="14" height="14" rx="4" fill="#2d3138"/><rect x="84" y="23" width="14" height="14" rx="4" fill="#2d3138"/><rect x="30" y="58" width="30" height="4" rx="2" fill="#3a3f48"/></svg></span><span class="sty-name">Modrinth</span><span class="sty-desc sty-link" data-ext="https://modrinth.com" role="link" tabindex="0">modrinth.com</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="sty-card" data-style="fastclient" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="96" fill="#0c0c0f"/><rect x="0" y="0" width="40" height="96" fill="#121216"/><rect x="6" y="8" width="28" height="8" rx="4" fill="#ff7a1a"/><rect x="8" y="11" width="10" height="2" rx="1" fill="#2a1200"/><rect x="8" y="24" width="24" height="4" rx="2" fill="#2a2a31"/><rect x="8" y="33" width="20" height="4" rx="2" fill="#2a2a31"/><rect x="8" y="42" width="24" height="4" rx="2" fill="#2a2a31"/><rect x="8" y="51" width="18" height="4" rx="2" fill="#2a2a31"/><rect x="48" y="8" width="60" height="7" rx="3.5" fill="#f1f2f4" opacity=".85"/><rect x="48" y="22" width="104" height="30" rx="9" fill="#17171c"/><rect x="54" y="30" width="26" height="14" rx="5" fill="#ff7a1a"/><rect x="86" y="32" width="50" height="4" rx="2" fill="#3a3a44"/><rect x="86" y="40" width="34" height="4" rx="2" fill="#2a2a31"/><rect x="48" y="58" width="50" height="32" rx="9" fill="#17171c"/><rect x="102" y="58" width="50" height="32" rx="9" fill="#17171c"/></svg></span><span class="sty-name">FastClient</span><span class="sty-desc sty-link" data-ext="https://fastclient.net/" role="link" tabindex="0">fastclient.net</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="sty-card" data-style="sklauncher" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="skp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34479a"/><stop offset=".45" stop-color="#0d1522"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="skp2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a70d9"/><stop offset="1" stop-color="#7356b4"/></linearGradient></defs><rect width="160" height="96" fill="url(#skp1)"/><rect x="5" y="14" width="22" height="78" rx="6" fill="#17181b"/><rect x="8" y="20" width="16" height="9" rx="3.5" fill="url(#skp2)"/><rect x="10" y="35" width="12" height="5" rx="2.5" fill="#34343a"/><rect x="10" y="44" width="12" height="5" rx="2.5" fill="#34343a"/><rect x="10" y="53" width="12" height="5" rx="2.5" fill="#34343a"/><rect x="31" y="14" width="86" height="78" rx="7" fill="#181a20"/><rect x="37" y="21" width="42" height="7" rx="3.5" fill="#f1f1f4" opacity=".9"/><rect x="37" y="34" width="24" height="26" rx="5" fill="#26262c"/><rect x="65" y="34" width="24" height="26" rx="5" fill="#26262c"/><rect x="93" y="34" width="18" height="26" rx="5" fill="#26262c"/><rect x="37" y="66" width="36" height="20" rx="4" fill="#1f1d26"/><rect x="77" y="66" width="34" height="20" rx="4" fill="#1b1b1b"/><rect x="121" y="14" width="34" height="78" rx="7" fill="#17171c"/><rect x="125" y="22" width="26" height="9" rx="2.5" fill="#26262c"/><rect x="125" y="35" width="26" height="9" rx="2.5" fill="#26262c"/><rect x="125" y="48" width="26" height="9" rx="2.5" fill="#26262c"/></svg></span><span class="sty-name">SKlauncher</span><span class="sty-desc sty-link" data-ext="https://skmedix.pl" role="link" tabindex="0">skmedix.pl</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button><button type="button" class="sty-card" data-style="leather" role="radio"><span class="sty-prev"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lcp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9fd6"/><stop offset=".55" stop-color="#b9cde0"/><stop offset="1" stop-color="#3b5266"/></linearGradient></defs><rect width="160" height="96" fill="#0c0d10"/><rect x="40" y="10" width="120" height="86" fill="url(#lcp1)"/><rect x="0" y="9" width="160" height="1" fill="#1a1b1f"/><rect x="6" y="3" width="4" height="4" rx="1" fill="#e8e8ea"/><rect x="12" y="4" width="26" height="3" rx="1.5" fill="#e8e8ea"/><rect x="118" y="2.5" width="26" height="5" rx="2" fill="#131418" stroke="#2a2b30" stroke-width=".6"/><rect x="5" y="15" width="30" height="8" rx="3" fill="#1d1e22"/><rect x="9" y="18" width="20" height="2.5" rx="1.2" fill="#fff"/><rect x="9" y="29" width="20" height="2.5" rx="1.2" fill="#6a6b73"/><rect x="9" y="39" width="20" height="2.5" rx="1.2" fill="#6a6b73"/><rect x="9" y="49" width="20" height="2.5" rx="1.2" fill="#6a6b73"/><rect x="112" y="76" width="40" height="11" rx="2.5" fill="#e8e8ea"/><rect x="132" y="76" width=".6" height="11" fill="#9a9aa0"/></svg></span><span class="sty-name">Leather</span><span class="sty-desc sty-link" data-ext="https://leatherclient.net/" role="link" tabindex="0">leatherclient.net</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button></div>
-                </div>
+          <div class="theme-gallery-foot">
+            <div class="theme-detail" aria-live="polite"><div class="theme-detail-heading"><h3 id="theme-name">Default</h3><span id="theme-current"></span></div><p id="theme-description"></p><span id="theme-palette"></span></div>
+            <button type="button" class="btn primary" id="theme-apply">Apply theme</button>
+          </div>
+          <div class="theme-gallery-pagination"><div id="theme-dots" role="group" aria-label="Browse themes"></div><span id="theme-position"></span></div>
+        </div>
         </section>
         <section class="st-pane" id="st-pane-credits" role="tabpanel">
           <h2>Credits</h2><p class="st-sub">Meet the people and projects behind Crit.</p>
         <div class="card setting-card">
-          <div class="setting-row"><div><div class="t" id="ver-line">v1.9 thanks for using crit</div></div>
+          <div class="setting-row"><div><div class="t" id="ver-line">v2.0 thanks for using crit</div></div>
               <div class="socials">
                 <button class="social-btn" id="btn-discord" data-url="https://discord.gg/SyxeBQvvwY" data-tip="Join our Discord" aria-label="Join our Discord">
                   <svg viewBox="0 0 512 512" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="m386 137c-24-11-49.5-19-76.3-23.7c-.5 0-1 0-1.2.6c-3.3 5.9-7 13.5-9.5 19.5c-29-4.3-57.5-4.3-85.7 0c-2.6-6.2-6.3-13.7-10-19.5c-.3-.4-.7-.7-1.2-.6c-23 4.6-52.4 13-76 23.7c-.2 0-.4.2-.5.4c-49 73-62 143-55 213c0 .3.2.7.5 1c32 23.6 63 38 93.6 47.3c.5 0 1 0 1.3-.4c7.2-9.8 13.6-20.2 19.2-31.2c.3-.6 0-1.4-.7-1.6c-10-4-20-8.6-29.3-14c-.7-.4-.8-1.5 0-2c2-1.5 4-3 5.8-4.5c.3-.3.8-.3 1.2-.2c61.4 28 128 28 188 0c.4-.2.9-.1 1.2.1c1.9 1.6 3.8 3.1 5.8 4.6c.7.5.6 1.6 0 2c-9.3 5.5-19 10-29.3 14c-.7.3-1 1-.6 1.7c5.6 11 12.1 21.3 19 31c.3.4.8.6 1.3.4c30.6-9.5 61.7-23.8 93.8-47.3c.3-.2.5-.5.5-1c7.8-80.9-13.1-151-55.4-213c0-.2-.3-.4-.5-.4Zm-192 171c-19 0-34-17-34-38c0-21 15-38 34-38c19 0 34 17 34 38c0 21-15 38-34 38zm125 0c-19 0-34-17-34-38c0-21 15-38 34-38c19 0 34 17 34 38c0 21-15 38-34 38z" fill="currentColor"/></svg>
@@ -4008,6 +4077,8 @@ function navigateTo(page, fromHist) {
   mrSyncChrome(page);
   sklSyncChrome(page);
   updateSaveBar();
+  if (window.CritRoblox) window.CritRoblox.render();
+  if (window.CritWii) window.CritWii.render();
 }
                                           
 let CUSTOM_HEX = "#4ade80";
@@ -4279,8 +4350,8 @@ function isFc() { return document.documentElement.dataset.style === "fastclient"
 function applyMode(key, persist) {
   if (!COLOR_MODES.includes(key)) key = "dark";
   WANT_MODE = key;
-  document.documentElement.dataset.mode = (isFc() || isSkl() || isMc() || isLc() || isMs()) ? "dark" : key;
-  $$("#mode-seg button").forEach((b) => b.classList.toggle("on", b.dataset.mode === key));
+  document.documentElement.dataset.mode = document.documentElement.dataset.style === "wii" ? "light" : (isFc() || isSkl() || isMc() || isLc() || isMs() || isFallout()) ? "dark" : key;
+  $$("#mode-seg button").forEach((b) => { const on = b.dataset.mode === key; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
   $("#mode-seg").style.setProperty("--idx", COLOR_MODES.indexOf(key));
   try { localStorage.setItem("crit-mode", key); } catch (e) {}
   applyCustomAccent();
@@ -4290,7 +4361,9 @@ function applyMode(key, persist) {
 }
 try { applyMode(localStorage.getItem("crit-mode") || "dark", false); } catch (e) {}
 $("#mode-seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-mode]"); if (b) applyMode(b.dataset.mode, true); });
-const UI_STYLES = ["default", "minecraft", "microsoft", "modrinth", "fastclient", "sklauncher", "leather"];
+const UI_STYLES = ["default", "minecraft", "microsoft", "modrinth", "fastclient", "sklauncher", "leather", "fallout", "roblox", "wii"];
+$("#style-seg").insertAdjacentHTML("beforeend", `<button type="button" class="sty-card" data-style="fallout" role="radio" aria-checked="false"><span class="sty-prev"><img src="assets/fallout-preview.svg" alt="" loading="lazy" /></span><span class="sty-name">Fallout</span><span class="sty-desc sty-link" data-ext="https://critlauncher.xyz" role="link" tabindex="0">Crit Launcher</span><span class="sty-check"><span class="ico" data-icon="check" data-size="13"></span></span></button>`);
+function isFallout() { return document.documentElement.dataset.style === "fallout"; }
 let MCFONT_OK = false, MCFONT_BUSY = false;
 async function mcFontEnsure() {
   if (MCFONT_OK || MCFONT_BUSY) return;
@@ -4328,7 +4401,11 @@ function lcSyncNav(on) {
   });
   if (!on) syncNavIcons(document.documentElement.dataset.style === "modrinth");
 }
-$("#style-seg").addEventListener("click", (e) => { const l = e.target.closest(".sty-link"); if (!l) return; e.stopPropagation(); e.stopImmediatePropagation(); callApi("open_url", l.dataset.ext); }, true);
+$("#style-seg").addEventListener("click", (e) => { const l = e.target.closest(".sty-link"); if (!l) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); callApi("open_url", l.dataset.ext); }, true);
+$("#style-seg").addEventListener("keydown", (e) => {
+  const l = e.target.closest(".sty-link"); if (!l || !["Enter", " "].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation(); callApi("open_url", l.dataset.ext);
+}, true);
 function applyStyle(key, persist) {
   if (!UI_STYLES.includes(key)) key = "default";
   document.documentElement.dataset.style = key;
@@ -4347,16 +4424,20 @@ function applyStyle(key, persist) {
     if (key === "sklauncher" && ["screenshots", "import"].includes(currentPage)) navigateTo("home");
     renderChangelog(); if (!CHANGELOG.data && !CHANGELOG.loading && currentPage === "home") loadChangelog();
   }
-  if (key !== "modrinth" && currentPage === "screenshots") navigateTo("home");
+  if (!["modrinth", "fallout", "roblox", "wii"].includes(key) && currentPage === "screenshots") navigateTo("home");
   if (persist) setTimeout(() => { renderAll(); mrSyncChrome(currentPage); }, 0);
   if (persist) setTimeout(() => { try { mrSyncAddonTabs(); } catch (e) {} }, 0);
   if (persist && typeof addonLoaded !== "undefined" && addonLoaded) setTimeout(() => runAddonSearch(), 0);
-  $$("#style-seg button").forEach((b) => b.classList.toggle("on", b.dataset.style === key));
+  $$("#style-seg button[data-style]").forEach((b) => { const on = b.dataset.style === key; b.classList.toggle("on", on); if (b.getAttribute("role") === "radio") b.setAttribute("aria-checked", String(on)); });
   $("#style-seg").style.setProperty("--idx", UI_STYLES.indexOf(key));
   try { localStorage.setItem("crit-style", key); } catch (e) {}
   applyCustomAccent();
   syncTitlebar();
   if (persist) { STATE.settings.ui_style = key; callApi("save_settings", { ui_style: key }); }
+  if (window.CritRoblox) window.CritRoblox.sync();
+  if (window.CritWii) window.CritWii.sync();
+  if (window.CritAppearance) window.CritAppearance.sync();
+  if (window.CritVerity) window.CritVerity.sync();
 }
 try { applyStyle(localStorage.getItem("crit-style") || "default", false); } catch (e) {}
 const BOOT_HTML = $("#boot").innerHTML;
@@ -4378,6 +4459,7 @@ function themeTransition(fn) {
 }
 $("#style-seg").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-style]"); if (!b) return;
+  if (window.CritAppearance) { window.CritAppearance.preview(b.dataset.style); return; }
   if (b.dataset.style === document.documentElement.dataset.style) return;
   themeTransition(() => applyStyle(b.dataset.style, true));
 });
@@ -4664,6 +4746,7 @@ function renderSidebar() {
     $("#sp-text").textContent = PROGRESS.current || PROGRESS.title || "Working";
     $("#sp-bar").style.width = PROGRESS.percent + "%";
   } else box.classList.remove("show");
+  if (window.CritRoblox) window.CritRoblox.renderStatus();
 }
 function renderStats() {
   const now = Date.now() / 1000;
@@ -4680,6 +4763,17 @@ function renderStats() {
   const fi = $("#fc-inst-val"); if (fi) fi.textContent = String((STATE.instances || []).length);
   const fl = $("#fc-live"); if (fl) { fl.style.display = n > 0 ? "" : "none"; fl.textContent = `${n} running`; }
   $("#stat-running").dataset.tip = `${n} instance${n === 1 ? "" : "s"} running`;
+  if (isFallout()) {
+    const date = new Date();
+    $("#fallout-clock").textContent = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    $("#fallout-clock").dateTime = date.toISOString();
+    $("#fallout-date").textContent = date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    $("#fallout-playtime").textContent = fmtDuration(total);
+    $("#fallout-running").textContent = String(n);
+    const installing = (STATE.installing || []).length;
+    $("#fallout-activity-detail").textContent = installing ? `${installing} installation${installing === 1 ? "" : "s"} in progress.` : n ? STATE.running.join(", ") : "No instances running. Ready when you are.";
+    $("#fallout-library-count").textContent = `${STATE.instances.length} in library`;
+  }
 }
 function renderTopbar() {
   const acc = STATE.active_account;
@@ -4692,7 +4786,7 @@ function renderTopbar() {
   }
   $("#top-account-name").textContent = acc ? acc.name : "No account";
   const tt = $("#top-account-type"); if (tt) tt.textContent = isMs() ? (acc ? (acc.type === "ely" ? "Ely.by account" : acc.type === "microsoft" ? "Microsoft account" : "Offline account") : "Account") : acc ? (acc.type === "ely" ? "Ely.by" : acc.type === "microsoft" ? "Minecraft" : "Offline") : "Account";
-  const mv = $("#ms-side-ver"); if (mv) mv.textContent = `v.${String(STATE.version || "1.9").replace(/^v/i, "")}`;
+  const mv = $("#ms-side-ver"); if (mv) mv.textContent = `v.${String(STATE.version || "2.0").replace(/^v/i, "")}`;
   const mu = $("#ms-user"); if (mu) mu.textContent = acc ? acc.name : "";
 }
 const BRAND_PATHS = '<path style="fill:var(--brand)" d="M4 0h1v9H4zM0 4h9v1H0zM3 3h3v3H3z"/><path style="fill:var(--brand-light)" d="M3 3h1v1H3zM5 3h1v1H5zM3 5h1v1H3zM5 5h1v1H5zM4 4h1v1H4z"/>';
@@ -4793,6 +4887,15 @@ function loadHomeSkin(force) {
 }
 async function _loadHomeSkin(force) {
   const stage = $("#home-skin"); if (!stage) return;
+  if (isFallout()) {
+    ++HOME_SKIN.token;
+    HOME_SKIN.key = null;
+    if (stage._m3dCleanup) stage._m3dCleanup();
+    stage._m3dCleanup = null;
+    stage._m3d = null;
+    stage.replaceChildren();
+    return;
+  }
   const acc = STATE.active_account;
   const key = skinContextKey();
   if (!force && HOME_SKIN.key === key) return;
@@ -4857,6 +4960,7 @@ function renderUpdateCard() {
   else st.textContent = `You're up to date (${verLabel(u.current)}).`;
   btn.style.display = u && u.available ? "" : "none";
   $("#btn-check-updates").disabled = UPDATE.checking;
+  if (window.CritRoblox) window.CritRoblox.renderStatus();
 }
 async function checkUpdates({ auto = false, force = false } = {}) {
   if (UPDATE.checking) return null;
@@ -5554,14 +5658,18 @@ function pickCcLoader() {
   if (avail.length && !avail.includes(NEW.loader)) NEW.loader = avail[0];
 }
 function syncLoaderToggle() {
-  const tg = $("#loader-toggle"), bs = $$("#loader-toggle button");
+  const tg = $("#loader-toggle"), buttons = $$("#loader-toggle button");
+  buttons.forEach((b) => { b.hidden = b.dataset.loader === "bedrock" && STATE.platform !== "win32"; });
+  const bs = buttons.filter((b) => !b.hidden);
+  if (!bs.some((b) => b.dataset.loader === NEW.loader)) NEW.loader = "vanilla";
   const cc = NEW.critclient && CRITCLIENT.map;
   const avail = cc ? ccLoadersFor(NEW.version) : null;
-  bs.forEach((b) => {
+  buttons.forEach((b) => {
     b.classList.toggle("on", b.dataset.loader === NEW.loader);
-    b.disabled = !!cc && !avail.includes(b.dataset.loader);
+    b.disabled = b.hidden || (!!cc && !avail.includes(b.dataset.loader));
   });
   tg.classList.toggle("locked", !!cc && avail.length <= 1);
+  tg.style.setProperty("--loader-count", bs.length);
   tg.style.setProperty("--idx", Math.max(0, bs.findIndex((x) => x.dataset.loader === NEW.loader)));
 }
 async function updateVersionList() {
@@ -5630,7 +5738,7 @@ async function updateLoaderVersions(token = formToken) {
 }
 $("#loader-toggle").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-loader]");
-  if (!b || b.disabled || b.dataset.loader === NEW.loader) return;
+  if (!b || b.hidden || b.disabled || b.dataset.loader === NEW.loader) return;
   NEW.loader = b.dataset.loader;
   syncLoaderToggle();
   updateVersionList();
@@ -5932,40 +6040,93 @@ function onInstDbl(e) {
 }
 $("#instance-list").addEventListener("dblclick", onInstDbl);
 async function openScreenshots(name) {
+  const opener = document.activeElement;
   modalHit = null; addStep++;
   $("#modal-body").innerHTML = `
-    <div class="m-title" style="margin-bottom:14px">${esc(name)} · Screenshots</div>
+    <h2 class="m-title" id="shots-dialog-title" style="margin-bottom:14px">${esc(name)} · Screenshots</h2>
     <div id="shots-body"><div class="loading-row"><span class="ico spin">${icon("loader", 18)}</span>Reading screenshots...</div></div>`;
+  const modal = $("#modal"), body = $("#shots-body"), overlay = $("#modal-overlay");
+  const previousLabel = modal.getAttribute("aria-labelledby");
+  modal.setAttribute("aria-labelledby", "shots-dialog-title");
+  const trap = (event) => {
+    if (event.key !== "Tab" || !body.isConnected) return;
+    const controls = $$("button:not(:disabled), a[href], [tabindex='0']", modal).filter((element) => element.getClientRects().length);
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+  modal.addEventListener("keydown", trap);
+  const observer = new MutationObserver(() => {
+    if (overlay.classList.contains("open")) return;
+    observer.disconnect();
+    modal.removeEventListener("keydown", trap);
+    body._shotsRequest = null;
+    body._shotsObserver?.disconnect();
+    if (previousLabel) modal.setAttribute("aria-labelledby", previousLabel);
+    else modal.removeAttribute("aria-labelledby");
+    if (opener?.isConnected) opener.focus();
+  });
+  observer.observe(overlay, { attributes: true, attributeFilter: ["class"] });
   openModal(true);
-  await renderShotsInto($("#shots-body"), name);
+  $("#modal-close").focus();
+  await renderShotsInto(body, name);
+  if (body.isConnected && overlay.classList.contains("open")) $("[data-shots-folder]", body)?.focus();
 }
 async function renderShotsInto(body, name) {
   if (!body) return;
+  const request = {};
+  body._name = name;
+  body._shotsRequest = request;
+  if (body._shotsObserver) body._shotsObserver.disconnect();
+  const alive = () => body.isConnected && body._shotsRequest === request && body._name === name;
+  body.innerHTML = `<div class="loading-row" role="status"><span class="ico spin">${icon("loader", 18)}</span>Reading screenshots...</div>`;
   const r = await callApi("get_instance_screenshots", name);
-  if (!body.isConnected || (body._name !== undefined && body._name !== name)) return;
-  if (!r.success) { body.innerHTML = `<div class="empty">${icon("alert", 28)}<div>${esc(r.error)}</div></div>`; return; }
-  if (!r.screenshots.length) { body.innerHTML = `<div class="empty">${icon("image", 28)}<div>No screenshots yet. Press F2 in-game to take one.</div></div>`; return; }
-  const shots = r.screenshots;
+  if (!alive()) return;
+  const shots = r.success && Array.isArray(r.screenshots) ? r.screenshots : [];
   const cache = new Map();
+  let current = -1;
+  const dateLabel = (shot) => shot.taken ? new Date(shot.taken * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "Date unavailable";
+  const openFolder = async () => {
+    const result = await callApi("open_screenshots_folder", name);
+    if (!result.success) toast(result.error || "Couldn't open the screenshots folder.", "error");
+  };
+  const toolbar = () => `<div class="shots-toolbar"><p class="shots-summary">${shots.length} screenshot${shots.length === 1 ? "" : "s"} · ${esc(name)}</p><div class="shot-actions"><button type="button" class="btn small" data-shots-folder>${icon("folder-open", 15)}Open folder</button><button type="button" class="btn small" data-shots-refresh>${icon("refresh", 15)}Refresh</button></div></div>`;
+  const bindToolbar = () => {
+    $("[data-shots-folder]", body).addEventListener("click", openFolder);
+    $("[data-shots-refresh]", body).addEventListener("click", async () => {
+      await renderShotsInto(body, name);
+      if (body._name === name && body.getClientRects().length) $("[data-shots-refresh]", body)?.focus();
+    });
+  };
+  if (!r.success) {
+    body.innerHTML = toolbar() + `<div class="empty" role="status">${icon("alert", 28)}<div>${esc(r.error || "Couldn't read screenshots.")} Use Refresh to try again.</div></div>`;
+    bindToolbar();
+    return;
+  }
   const fetchShot = async (file) => {
     if (cache.has(file)) return cache.get(file);
     const res = await callApi("get_screenshot_image", name, file);
     const uri = res && res.success ? res.image : null;
-    cache.set(file, uri);
+    if (uri) cache.set(file, uri);
     return uri;
   };
-  const showGrid = () => {
-    body.innerHTML = `<div class="shots-grid">${shots.map((s, n) =>
-      `<button class="shot" data-n="${n}" data-tip="${esc(s.file)}"><span class="ico shot-ph">${icon("image", 22)}</span></button>`).join("")}</div>`;
+  const showGrid = (focusFile) => {
+    if (!alive()) return;
+    current = -1;
+    if (body._shotsObserver) body._shotsObserver.disconnect();
+    body.innerHTML = toolbar() + (!shots.length ? `<div class="empty">${icon("image", 28)}<div>No screenshots yet. Press F2 in Minecraft to take one.</div></div>` : `<div class="shots-grid">${shots.map((s, n) =>
+      `<button type="button" class="shot" data-n="${n}" aria-label="View ${esc(s.file)}"><span class="shot-thumb"><span class="ico shot-ph">${icon("image", 22)}</span></span><span class="shot-caption"><strong>${esc(s.file)}</strong><time>${esc(dateLabel(s))}</time></span></button>`).join("")}</div>`);
+    bindToolbar();
+    if (!shots.length) { if (focusFile) $("[data-shots-folder]", body).focus(); return; }
     const grid = $(".shots-grid", body);
-    stagger(grid);
     const queue = []; let active = 0;
     const pump = () => {
+      if (!alive() || !grid.isConnected) return;
       while (active < 2 && queue.length) {
         const el = queue.shift(); active++;
         fetchShot(shots[+el.dataset.n].file).then((uri) => {
-          if (!el.isConnected) return;
-          el.innerHTML = uri ? `<img src="${uri}" alt="" />` : `<span class="ico shot-ph">${icon("alert", 22)}</span>`;
+          if (!alive() || !el.isConnected) return;
+          $(".shot-thumb", el).innerHTML = uri ? `<img src="${esc(uri)}" alt="" width="480" height="270" />` : `<span class="shot-ph">${icon("alert", 22)}Preview unavailable</span>`;
         }).finally(() => { active--; pump(); });
       }
     };
@@ -5973,22 +6134,82 @@ async function renderShotsInto(body, name) {
       entries.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); queue.push(en.target); } });
       pump();
     }, { root: grid, rootMargin: "200px" });
+    body._shotsObserver = io;
     $$(".shot", grid).forEach((el) => io.observe(el));
     grid.addEventListener("click", (e) => {
       const b = e.target.closest(".shot"); if (!b) return;
       showOne(+b.dataset.n);
     });
+    if (focusFile) {
+      const index = shots.findIndex((shot) => shot.file === focusFile);
+      $(index >= 0 ? `[data-n="${index}"]` : ".shot", grid)?.focus();
+    }
   };
-  const showOne = async (n) => {
+  const showOne = async (n, focus = true) => {
+    if (!alive() || n < 0 || n >= shots.length) return;
+    if (body._shotsObserver) body._shotsObserver.disconnect();
+    current = n;
     const s = shots[n];
     body.innerHTML = `<div class="shot-view">
-      <div class="shot-view-bar"><button class="btn small" id="shot-back">${icon("chevrons-left", 14)}Back</button>
-        <span class="shot-view-name">${esc(s.file)}</span></div>
-      <div class="shot-view-img"><div class="loading-row"><span class="ico spin">${icon("loader", 18)}</span>Loading...</div></div></div>`;
-    $("#shot-back", body).addEventListener("click", showGrid);
+      <div class="shot-view-bar"><button type="button" class="btn small" data-shot-back>${icon("chevron-left", 15)}Gallery</button><div class="shot-view-heading"><strong class="shot-view-name">${esc(s.file)}</strong><span class="shot-view-meta">${esc(dateLabel(s))}${s.size ? ` · ${fmtBytes(s.size)}` : ""}</span></div></div>
+      <div class="shot-view-bar shot-actions"><button type="button" class="btn small" data-shot-copy>${icon("copy", 15)}Copy image</button><button type="button" class="btn small danger" data-shot-delete>${icon("trash", 15)}Delete</button></div>
+      <div data-shot-panel></div>
+      <div class="shot-view-img"><div class="loading-row" role="status"><span class="ico spin">${icon("loader", 18)}</span>Loading screenshot...</div></div>
+      <div class="shot-pagination"><button type="button" class="btn small" data-shot-prev${n === 0 ? " disabled" : ""}>${icon("chevron-left", 15)}Previous</button><span>${n + 1} of ${shots.length}</span><button type="button" class="btn small" data-shot-next${n === shots.length - 1 ? " disabled" : ""}>Next${icon("chevron-right", 15)}</button></div></div>`;
+    const viewer = $(".shot-view", body), panel = $("[data-shot-panel]", viewer);
+    let busy = false;
+    const withBusy = async (action) => {
+      if (busy) return;
+      busy = true;
+      const focused = document.activeElement;
+      const controls = $$('button', viewer).map((button) => [button, button.disabled]);
+      controls.forEach(([button]) => { button.disabled = true; });
+      try { await action(); }
+      finally {
+        busy = false;
+        controls.forEach(([button, disabled]) => { button.disabled = disabled; });
+        if (alive() && focused?.isConnected && viewer.contains(focused) && viewer.getClientRects().length && document.activeElement === document.body) focused.focus();
+      }
+    };
+    const closePanel = (selector) => { panel.replaceChildren(); $(selector, viewer).focus(); };
+    $("[data-shot-back]", viewer).addEventListener("click", () => showGrid(s.file));
+    $("[data-shot-prev]", viewer).addEventListener("click", () => showOne(n - 1));
+    $("[data-shot-next]", viewer).addEventListener("click", () => showOne(n + 1));
+    $("[data-shot-copy]", viewer).addEventListener("click", () => withBusy(async () => {
+      const button = $("[data-shot-copy]", viewer);
+      button.innerHTML = `${icon("loader", 15)}Copying...`;
+      const result = await callApi("copy_screenshot", name, s.file);
+      button.innerHTML = `${icon("copy", 15)}Copy image`;
+      if (!alive() || !viewer.isConnected) return;
+      if (!result.success) toast(result.error || "Couldn't copy the image.", "error");
+      else toast("Image copied. You can paste it into a chat.");
+    }));
+    $("[data-shot-delete]", viewer).addEventListener("click", () => {
+      panel.innerHTML = `<section class="shot-panel" aria-labelledby="shot-delete-heading"><h3 id="shot-delete-heading">Delete screenshot?</h3><p>${esc(s.file)} will be permanently removed from this instance.</p><div class="shot-actions"><button type="button" class="btn small" data-delete-cancel>Cancel</button><button type="button" class="btn small danger" data-delete-confirm>Delete screenshot</button></div><p role="status" data-delete-status></p></section>`;
+      $("[data-delete-cancel]", panel).addEventListener("click", () => closePanel("[data-shot-delete]"));
+      $("[data-delete-confirm]", panel).addEventListener("click", () => withBusy(async () => {
+        const result = await callApi("delete_screenshot", name, s.file);
+        if (!alive() || !viewer.isConnected) return;
+        if (!result.success) { $("[data-delete-status]", panel).textContent = result.error || "Couldn't delete the screenshot. Try again."; return; }
+        shots.splice(n, 1); cache.delete(s.file);
+        toast("Screenshot deleted.");
+        if (shots.length) showOne(Math.min(n, shots.length - 1));
+        else showGrid(s.file);
+      }));
+      $("[data-delete-cancel]", panel).focus();
+    });
+    viewer.addEventListener("keydown", (event) => {
+      if (busy) { if (["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); } return; }
+      if (event.key === "Escape" && panel.children.length) { event.preventDefault(); event.stopPropagation(); closePanel("[data-shot-delete]"); }
+      else if (!panel.children.length && ["ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); showOne(n + (event.key === "ArrowRight" ? 1 : -1)); }
+    });
+    if (focus) $("[data-shot-back]", viewer).focus();
     const uri = await fetchShot(s.file);
-    const box = $(".shot-view-img", body); if (!box) return;
-    box.innerHTML = uri ? `<img src="${uri}" alt="" />` : `<div class="empty">${icon("alert", 28)}<div>Couldn't load this screenshot.</div></div>`;
+    if (!alive() || !viewer.isConnected || current !== n) return;
+    const box = $(".shot-view-img", viewer);
+    box.innerHTML = uri ? `<img src="${esc(uri)}" alt="${esc(s.file)}" />` : `<div class="empty">${icon("alert", 28)}<div>Couldn't load this preview. You can still copy the image or return to the gallery.</div></div>`;
+    const image = $("img", box);
+    if (image) { image.onload = () => { image.width = image.naturalWidth; image.height = image.naturalHeight; }; if (image.complete) image.onload(); }
   };
   showGrid();
 }
@@ -8344,7 +8565,7 @@ function fillSettingsInputs() {
 }
 function renderSettings() {
   if (!settingsDirty()) fillSettingsInputs();
-  $("#ver-line").textContent = `${verLabel(STATE.version || "1.9")} thanks for using crit`;
+  $("#ver-line").textContent = `${verLabel(STATE.version || "2.0")} thanks for using crit`;
   renderUpdateCard();
   const line = $("#java-line");
   line.innerHTML = STATE.java_ok
@@ -8422,12 +8643,15 @@ $("#agree-decline").addEventListener("click", async () => {
   if (!r || !r.success) window.close();
 });
 function renderAll() {
+  syncLoaderToggle();
   const skinKey = skinContextKey();
   if (LIVE_SKIN.context !== skinKey) { LIVE_SKIN.context = skinKey; LIVE_SKIN.revision++; }
   renderSidebar(); renderStats(); renderTopbar(); renderHome(); renderInstances(); renderAccounts(); mrRender(); sklRender();
   if (settingsOpen()) renderSettings();
   renderInstallBox();
   if (currentPage === "skins" && skinKey !== SK.context) openSkinsPage();
+  if (window.CritRoblox) window.CritRoblox.render();
+  if (window.CritWii) window.CritWii.render();
 }
 window.__critEvent = function (name, data) {
   data = data || {};
@@ -10196,5 +10420,8 @@ function init() {
 }
 init();
 </script>
+<script src="assets/roblox.js"></script>
+<script src="assets/wii.js"></script>
+<script src="assets/appearance.js"></script>
 </body>
 </html>

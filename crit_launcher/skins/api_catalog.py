@@ -2,7 +2,7 @@
 
 import urllib.request
 
-from ..core.http import USER_AGENT
+from ..core.http import USER_AGENT, http_open
 from ..core.images import PNG_SIG, decode_png_uri, png_uri
 from ..core.logs import log_exception
 from .catalog import _catalog_cached, _catalog_error, _catalog_tree, _catalog_walk
@@ -46,7 +46,7 @@ class SkinCatalogApi:
             if not _skin_url_ok(url):
                 return {"success": False, "error": "That isn't a catalog skin."}
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with http_open(req, timeout=20) as resp:
                 data = resp.read(200_001)
             if not data.startswith(PNG_SIG):
                 return {"success": False, "error": "That isn't a PNG image."}

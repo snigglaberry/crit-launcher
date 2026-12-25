@@ -25,7 +25,7 @@ fi
 PY="$WORK/venv/bin/python"
 "$PY" -m pip install --quiet --upgrade pip
 # Keep every Qt piece on the same 6.11 release; mismatched versions break QtWebEngine.
-"$PY" -m pip install --quiet pyinstaller pywebview qtpy psutil pillow \
+"$PY" -m pip install --quiet -r "$ROOT/requirements.txt" pyinstaller qtpy \
     "PyQt6==6.11.*" "PyQt6-Qt6==6.11.*" "PyQt6-WebEngine==6.11.*" "PyQt6-WebEngine-Qt6==6.11.*"
 
 echo "==> Icon"
@@ -47,11 +47,12 @@ EOF
 echo "==> PyInstaller (onedir)"
 "$PY" -m PyInstaller --noconfirm --clean --windowed --name crit \
     --distpath "$WORK/pyi-dist" --workpath "$WORK/pyi-work" --specpath "$WORK" --paths "$ROOT" \
-    --add-data "$ROOT/index.linux.html:." \
+    --add-data "$ROOT/index.html:." \
     --add-data "$ROOT/assets:assets" \
     --hidden-import webview.platforms.qt \
     --hidden-import qtpy \
     --collect-submodules webview \
+    --collect-data certifi \
     "$ROOT/crit.py"
 
 echo "==> AppDir"

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.5H4" stroke="#010802" stroke-opacity=".65"/></pattern>
+    <radialGradient id="glass"><stop stop-color="#78ff69" stop-opacity="0"/><stop offset="1" stop-color="#010802" stop-opacity=".65"/></radialGradient>
+  </defs>
+  <path fill="#030c06" d="M0 0h160v96H0z"/>
+  <g fill="none" stroke="#78ff69" stroke-width=".8">
+    <path d="M7 7h146v82H7zM7 20h146M40 20v69"/>
+    <path d="M12 30h22v8H12zM12 46h19m-19 9h15m-15 9h19m-19 9h16M47 28h99v28H47zM47 63h46v19H47zM100 63h46v19h-46z"/>
+    <path d="m53 47 8-6 7 2 8-11 8 17 7-9 8 4 9-8 8 9h23"/>
+  </g>
+  <g fill="#78ff69" font-family="monospace" font-size="5"><text x="12" y="15">CRIT / ROBCO TERMINAL</text><text x="107" y="15">VER 2.0</text><text x="53" y="74">STAT: OK</text><text x="106" y="74">PLAY &gt;_</text></g>
+  <path fill="url(#scan)" d="M0 0h160v96H0z"/>
+  <path fill="url(#glass)" d="M0 0h160v96H0z"/>
+</svg>

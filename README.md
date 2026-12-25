@@ -12,8 +12,13 @@ the themes which aim to replicate other launchers are completely custom built, n
 ## project layout
 the backend is the `crit_launcher/` package, one folder per feature. see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for where everything lives and how to debug it.
 
-run from source: `python crit.py` (needs `pywebview`)
+install dependencies: `python -m pip install -r requirements.txt`
+run from source: `python crit.py`
 tests: `python -m unittest discover -s tests`
+
+HTTPS requests use the system's trusted certificates plus the Mozilla CA bundle from `certifi`.
+The bundle is included in packaged builds so downloads also work on PCs with incomplete
+certificate stores. Certificate and hostname verification stay enabled.
 
 ## Minecraft Bedrock (Windows)
 
@@ -23,16 +28,19 @@ and the release cache in `launcher_data/bedrock/cache/`, separate from Java inst
 still manages the registered Minecraft package and its in-game save location.
 
 ## compilation
-first install the source code (the `icon.ico` is already in the folder)
+first install the source code and dependencies (the `icon.ico` is already in the folder)
 then run
 ```
-pyinstaller --onefile --windowed --name crit --icon=icon.ico --add-data "index.html;." --add-data "assets;assets" crit.py
+python -m pip install -r requirements.txt pyinstaller
+python -m PyInstaller --onefile --windowed --name crit --icon=icon.ico --add-data "index.html;." --add-data "assets;assets" --collect-data certifi crit.py
 ```
 setup:
 [innosetup](https://jrsoftware.org/isinfo.php)
 then run `packaging/windows/critsetup.iss`
 
 linux: run `bash packaging/linux/build-appimage.sh` or use the manual **Build Linux AppImage** GitHub Actions workflow.
+
+Screenshot Copy image uses the Windows clipboard directly. On Linux, install `wl-clipboard` for Wayland or `xclip` for X11 to copy screenshot images.
 
 ## release signatures
 
@@ -42,8 +50,8 @@ uses the public key in `crit_launcher/updates/signature.py` and needs only Pytho
 
 ```powershell
 $key = "$env:LOCALAPPDATA\CritLauncher\release-keys\release-ed25519.pem"
-python packaging/release.py sign --tag v1.9 --key $key output/crit.exe output/setup.exe output/Crit_Launcher-1.9-x86_64.AppImage
-python packaging/release.py verify --tag v1.9 output/crit.exe output/setup.exe output/Crit_Launcher-1.9-x86_64.AppImage
+python packaging/release.py sign --tag v2.0 --key $key output/crit.exe output/setup.exe output/Crit_Launcher-2.0-x86_64.AppImage
+python packaging/release.py verify --tag v2.0 output/crit.exe output/setup.exe output/Crit_Launcher-2.0-x86_64.AppImage
 ```
 
 Upload the binaries, `SHA256SUMS` and `SHA256SUMS.sig` to the matching GitHub Release.

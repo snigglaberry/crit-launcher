@@ -1,6 +1,7 @@
 """JS-bridge API: state snapshots and window events."""
 
 import json
+import sys
 
 from ..accounts.store import accounts_store, selected_account
 from ..accounts.tokens import public_account
@@ -106,6 +107,7 @@ class AppStateApi:
 
         return {
             "version": APP_VERSION,
+            "platform": sys.platform,
             "accounts": [public_account(a) for a in accounts],
             "active_account": public_account(active_account) if active_account else None,
             "instances": instances,
